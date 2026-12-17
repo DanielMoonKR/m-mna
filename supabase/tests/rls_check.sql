@@ -25,8 +25,9 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
 
 insert into public.members (id, display_name_or_code, stage, pregnancy_week,
-  general_consent_given, general_consent_date, health_consent_given, health_consent_date)
-values ('00000000-0000-4000-8000-0000000000a1', 'A-001', 'prenatal', 24, true, current_date, true, current_date);
+  general_consent_given, general_consent_date, general_consent_method,
+  health_consent_given, health_consent_date, health_consent_method)
+values ('00000000-0000-4000-8000-0000000000a1', 'A-001', 'prenatal', 24, true, current_date, 'paper', true, current_date, 'paper');
 
 insert into public.sessions (id, member_id, session_date)
 values ('00000000-0000-4000-8000-0000000000a2', '00000000-0000-4000-8000-0000000000a1', current_date);
@@ -39,29 +40,32 @@ do $$
 begin
   begin
     insert into public.members (display_name_or_code, stage,
-      general_consent_given, general_consent_date, health_consent_given, health_consent_date)
-    values ('A-002', 'postpartum', false, current_date, true, current_date);
+      general_consent_given, general_consent_date, general_consent_method,
+  health_consent_given, health_consent_date, health_consent_method)
+    values ('A-002', 'postpartum', false, current_date, 'paper', true, current_date, 'paper');
     raise exception '실패: 일반 동의 없이 회원이 저장됨';
   exception when check_violation then null;
   end;
   begin
     insert into public.members (display_name_or_code, stage,
-      general_consent_given, general_consent_date, health_consent_given, health_consent_date)
-    values ('A-003', 'postpartum', true, current_date, false, current_date);
+      general_consent_given, general_consent_date, general_consent_method,
+  health_consent_given, health_consent_date, health_consent_method)
+    values ('A-003', 'postpartum', true, current_date, 'paper', false, current_date, 'paper');
     raise exception '실패: 건강정보 동의 없이 회원이 저장됨';
   exception when check_violation then null;
   end;
   begin
     insert into public.members (display_name_or_code, stage,
-      general_consent_given, general_consent_date, health_consent_given)
-    values ('A-004', 'postpartum', true, current_date, true);
+      general_consent_given, general_consent_date, general_consent_method, health_consent_given, health_consent_method)
+    values ('A-004', 'postpartum', true, current_date, 'paper', true, 'paper');
     raise exception '실패: 건강정보 동의 날짜 없이 회원이 저장됨';
   exception when not_null_violation then null;
   end;
   begin
     insert into public.members (display_name_or_code, stage, postpartum_month,
-      general_consent_given, general_consent_date, health_consent_given, health_consent_date)
-    values ('A-005', 'postpartum', 61, true, current_date, true, current_date);
+      general_consent_given, general_consent_date, general_consent_method,
+  health_consent_given, health_consent_date, health_consent_method)
+    values ('A-005', 'postpartum', 61, true, current_date, 'paper', true, current_date, 'paper');
     raise exception '실패: 산후 61개월이 저장됨';
   exception when check_violation then null;
   end;
@@ -76,12 +80,17 @@ begin
   end if;
 end $$;
 
--- 2-2) 앱 사용자는 보관 기간 삭제 함수를 실행할 수 없다
+-- 2-2) 앱 사용자는 보관 기간 함수를 실행하거나 삭제 예정일을 바꿀 수 없다
 do $$
 begin
   begin
-    perform private.purge_expired_members(false);
+    perform private.purge_expired_members();
     raise exception '실패: 앱 사용자가 삭제 함수를 실행함';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.members set deletion_scheduled_on = null;
+    raise exception '실패: 앱 사용자가 삭제 예정일을 바꿈';
   exception when insufficient_privilege then null;
   end;
 end $$;
@@ -131,8 +140,9 @@ begin
   end;
   begin
     insert into public.members (owner_expert_id, display_name_or_code, stage,
-      general_consent_given, general_consent_date, health_consent_given, health_consent_date)
-    values ('00000000-0000-4000-8000-00000000000a', 'B-x', 'other', true, current_date, true, current_date);
+      general_consent_given, general_consent_date, general_consent_method,
+  health_consent_given, health_consent_date, health_consent_method)
+    values ('00000000-0000-4000-8000-00000000000a', 'B-x', 'other', true, current_date, 'paper', true, current_date, 'paper');
     raise exception '실패: B가 A 명의로 회원을 만듦';
   exception when insufficient_privilege then null;
   end;
@@ -163,20 +173,44 @@ end $$;
 
 reset role;
 
--- 8) 보관 기간: 마지막 수업이 1년 넘은 회원만 삭제 대상이 된다
+-- 8) 보관 기간: 1년 지난 회원은 삭제 예정(30일 뒤)이 되고, 예정일이 지나야 삭제된다
 update public.sessions set session_date = current_date - 400
 where id = '00000000-0000-4000-8000-0000000000a2';
 do $$
 begin
-  if private.purge_expired_members(true) < 1 then
-    raise exception '실패: 1년 지난 회원이 삭제 대상에 없음';
+  if private.schedule_member_deletions() < 1 then
+    raise exception '실패: 1년 지난 회원에 삭제 예정일이 정해지지 않음';
   end if;
-  perform private.purge_expired_members(false);
+  if (select deletion_scheduled_on from public.members
+      where id = '00000000-0000-4000-8000-0000000000a1') <> current_date + 30 then
+    raise exception '실패: 삭제 예정일이 30일 뒤가 아님';
+  end if;
+  perform private.purge_expired_members();
+  if not exists (select 1 from public.members where id = '00000000-0000-4000-8000-0000000000a1') then
+    raise exception '실패: 30일이 지나기 전에 삭제됨';
+  end if;
+  -- 30일이 지났다고 가정
+  update public.members set deletion_scheduled_on = current_date
+  where id = '00000000-0000-4000-8000-0000000000a1';
+  perform private.purge_expired_members();
   if exists (select 1 from public.members where id = '00000000-0000-4000-8000-0000000000a1') then
-    raise exception '실패: 1년 지난 회원이 삭제되지 않음';
+    raise exception '실패: 예정일이 지난 회원이 삭제되지 않음';
   end if;
   if exists (select 1 from public.sessions where id = '00000000-0000-4000-8000-0000000000a2') then
     raise exception '실패: 회원 삭제 시 수업이 함께 삭제되지 않음';
+  end if;
+end $$;
+
+-- 9) 강사가 탈퇴하면 그 강사의 회원 기록이 전부 삭제된다
+insert into public.members (owner_expert_id, display_name_or_code, stage,
+  general_consent_given, general_consent_date, general_consent_method,
+  health_consent_given, health_consent_date, health_consent_method)
+values ('00000000-0000-4000-8000-00000000000b', 'B-001', 'other', true, current_date, 'paper', true, current_date, 'paper');
+delete from auth.users where id = '00000000-0000-4000-8000-00000000000b';
+do $$
+begin
+  if exists (select 1 from public.members where owner_expert_id = '00000000-0000-4000-8000-00000000000b') then
+    raise exception '실패: 강사 탈퇴 후 회원 기록이 남음';
   end if;
 end $$;
 

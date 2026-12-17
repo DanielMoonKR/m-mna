@@ -8,7 +8,8 @@
 -- 3. 회원은 일반 개인정보 동의와 건강정보(민감정보) 동의를 각각 받고, 동의 날짜가 있어야만 저장된다.
 -- 4. 관리자도 회원·수업·회고 같은 강사의 건강 기록에는 접근하지 않는다.
 -- 5. 감사 로그에는 민감한 본문을 복사하지 않는다(메타데이터만). 최소 2년 보관.
--- 6. 회원 기록은 마지막 수업 후 1년이 지나면 삭제 대상이 된다(private.purge_expired_members).
+-- 6. 회원 기록은 마지막 수업 후 1년이 지나면 강사에게 알리고 30일 뒤 삭제한다.
+--    강사가 탈퇴(계정 삭제)하면 그 강사의 회원 기록은 전부 삭제된다(cascade).
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -32,6 +33,7 @@ create type public.publish_status as enum ('draft', 'published', 'hidden');
 create type public.content_type as enum ('article', 'video', 'file', 'task');
 create type public.progress_status as enum ('not_started', 'in_progress', 'completed');
 create type public.inquiry_status as enum ('new', 'in_progress', 'closed');
+create type public.consent_method as enum ('paper', 'electronic', 'other');
 
 -- ---------------------------------------------------------------------
 -- 공통: updated_at 자동 갱신
@@ -164,10 +166,14 @@ create table public.members (
   -- 동의 기록 필수: 두 가지 동의(true)와 각각의 동의 날짜가 없으면 저장되지 않는다.
   general_consent_given boolean not null check (general_consent_given = true),
   general_consent_date date not null check (general_consent_date <= current_date + 1),
+  general_consent_method public.consent_method not null,
   health_consent_given boolean not null check (health_consent_given = true),
   health_consent_date date not null check (health_consent_date <= current_date + 1),
+  health_consent_method public.consent_method not null,
   -- 보관 기간 계산용: 마지막 수업 날짜 (sessions 트리거가 자동 갱신)
   last_session_date date,
+  -- 삭제 예정일: 보관 기간이 지나면 시스템이 '오늘 + 30일'로 정하고 강사에게 알린다
+  deletion_scheduled_on date,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   -- sessions에서 (회원, 강사) 짝을 강제하기 위한 키
@@ -179,6 +185,9 @@ comment on column public.members.coach_notes is '강사의 관찰·메모. 진�
 comment on column public.members.general_consent_given is '개인정보 수집·이용 일반 동의';
 comment on column public.members.health_consent_given is '건강정보(민감정보) 처리 별도 동의';
 comment on column public.members.last_session_date is '마지막 수업 날짜. 보관 기간(마지막 수업 후 1년) 계산용';
+comment on column public.members.general_consent_method is '일반 동의를 받은 방식(서면/전자/기타)';
+comment on column public.members.health_consent_method is '건강정보 동의를 받은 방식(서면/전자/기타)';
+comment on column public.members.deletion_scheduled_on is '삭제 예정일. 강사 화면에 안내하고, 이 날이 지나면 삭제. 새 수업이 생기면 취소됨';
 
 create index members_owner_idx on public.members (owner_expert_id);
 
@@ -254,11 +263,15 @@ begin
       case when tg_op in ('UPDATE', 'DELETE') then old.member_id end
     ]) as m where m is not null
   loop
-    update public.members
-    set last_session_date = (
-      select max(session_date) from public.sessions where member_id = target
-    )
-    where id = target;
+    update public.members m
+    set last_session_date = x.last_date,
+        -- 새 수업으로 보관 기간이 다시 늘어나면 삭제 예정을 취소
+        deletion_scheduled_on = case
+          when x.last_date >= current_date - interval '1 year' then null
+          else m.deletion_scheduled_on end
+    from (select max(session_date) as last_date
+          from public.sessions where member_id = target) x
+    where m.id = target;
   end loop;
   return null;
 end;
@@ -600,8 +613,23 @@ revoke all on
   public.contact_inquiries, public.audit_events
 from anon, authenticated;
 
+grant select, delete on public.members to authenticated;
+-- 열 단위 권한: 마지막 수업 날짜·삭제 예정일은 시스템만 바꾼다.
+grant insert (
+  id, owner_expert_id, display_name_or_code, stage, pregnancy_week, postpartum_month,
+  goals, exercise_history, member_reported_notes, coach_notes, status,
+  general_consent_given, general_consent_date, general_consent_method,
+  health_consent_given, health_consent_date, health_consent_method
+) on public.members to authenticated;
+grant update (
+  display_name_or_code, stage, pregnancy_week, postpartum_month,
+  goals, exercise_history, member_reported_notes, coach_notes, status,
+  general_consent_given, general_consent_date, general_consent_method,
+  health_consent_given, health_consent_date, health_consent_method
+) on public.members to authenticated;
+
 grant select, insert, update, delete on
-  public.members, public.sessions, public.session_exercises, public.reflections,
+  public.sessions, public.session_exercises, public.reflections,
   public.programs, public.education_modules, public.education_contents,
   public.education_progress
 to authenticated;
@@ -614,13 +642,17 @@ grant select on public.education_modules, public.education_contents to anon;
 grant insert on public.contact_inquiries to anon;
 
 -- =====================================================================
--- 보관 기간: 마지막 수업 후 1년이 지난 회원 기록 삭제
+-- 보관 기간: 마지막 수업 후 1년 → 강사에게 알림 → 30일 뒤 삭제
 -- - 수업이 없는 회원은 등록일 기준 1년.
+-- - 1단계 private.schedule_member_deletions(): 기간이 지난 회원에 삭제 예정일(오늘+30일)을 정한다.
+--   강사 앱은 deletion_scheduled_on이 있는 회원을 '삭제 예정'으로 안내한다(Sprint 2~6 화면).
+-- - 2단계 private.purge_expired_members(): 삭제 예정일이 지난 회원을 지운다.
+--   그 사이 새 수업이 생기면 예정이 취소되어 지워지지 않는다.
 -- - 회원을 지우면 수업·운동 항목·회고가 함께 지워진다(cascade).
--- - 감사 로그에는 삭제 건수만 남긴다(회원 정보 복사 금지).
--- - 앱 사용자는 실행할 수 없다. 자동 실행(pg_cron 등)은 Sprint 6에서 설정.
+-- - 감사 로그에는 건수만 남긴다(회원 정보 복사 금지).
+-- - 앱 사용자는 실행할 수 없다. 매일 자동 실행(pg_cron 등)은 Sprint 6에서 설정.
 -- =====================================================================
-create or replace function private.purge_expired_members(dry_run boolean default true)
+create or replace function private.schedule_member_deletions()
 returns integer
 language plpgsql
 security definer
@@ -629,19 +661,42 @@ as $$
 declare
   n integer;
 begin
-  if dry_run then
-    select count(*) into n from public.members
-    where coalesce(last_session_date, created_at::date) < current_date - interval '1 year';
-    return n;
-  end if;
-
-  delete from public.members
-  where coalesce(last_session_date, created_at::date) < current_date - interval '1 year';
+  update public.members
+  set deletion_scheduled_on = current_date + 30
+  where deletion_scheduled_on is null
+    and coalesce(last_session_date, created_at::date) < current_date - interval '1 year';
   get diagnostics n = row_count;
 
-  insert into public.audit_events (actor_id, action, entity_type, metadata_minimal)
-  values (null, 'retention_purge', 'members', jsonb_build_object('deleted_count', n));
+  if n > 0 then
+    insert into public.audit_events (actor_id, action, entity_type, metadata_minimal)
+    values (null, 'retention_scheduled', 'members', jsonb_build_object('count', n));
+  end if;
   return n;
 end;
 $$;
-revoke all on function private.purge_expired_members(boolean) from public, anon, authenticated;
+
+create or replace function private.purge_expired_members()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  n integer;
+begin
+  delete from public.members
+  where deletion_scheduled_on is not null
+    and deletion_scheduled_on <= current_date
+    and coalesce(last_session_date, created_at::date) < current_date - interval '1 year';
+  get diagnostics n = row_count;
+
+  if n > 0 then
+    insert into public.audit_events (actor_id, action, entity_type, metadata_minimal)
+    values (null, 'retention_purge', 'members', jsonb_build_object('deleted_count', n));
+  end if;
+  return n;
+end;
+$$;
+
+revoke all on function private.schedule_member_deletions() from public, anon, authenticated;
+revoke all on function private.purge_expired_members() from public, anon, authenticated;

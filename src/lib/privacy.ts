@@ -13,7 +13,14 @@ export const MEMBER_CONSENT_ITEMS = {
 
 /** 회원 기록 보관 기간 안내 */
 export const MEMBER_RETENTION_NOTICE =
-  "회원 기록은 마지막 수업 후 1년이 지나면 삭제돼요.";
+  "회원 기록은 마지막 수업 후 1년이 지나면 삭제 예정으로 안내되고, 30일 뒤 삭제돼요. 그 사이 수업을 기록하면 삭제가 취소돼요.";
 
 /** 산후 개월 수 입력 상한 (DB 제약과 같게 유지) */
 export const POSTPARTUM_MONTH_MAX = 60;
+
+/** 동의를 받은 방식 (DB enum consent_method와 같게 유지) */
+export const CONSENT_METHOD_LABELS = {
+  paper: "서면",
+  electronic: "전자(문자·앱·이메일 등)",
+  other: "기타",
+} as const;
