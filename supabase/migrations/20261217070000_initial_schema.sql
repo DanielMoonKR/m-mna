@@ -5,9 +5,10 @@
 -- 핵심 원칙
 -- 1. 모든 테이블에 RLS를 켠다. 강사는 자기 데이터만 보고 고칠 수 있다.
 -- 2. 관리자 권한(role)은 DB에서만 지정한다. 앱 사용자는 role/status를 바꿀 수 없다.
--- 3. 회원은 동의 여부(true)와 동의 날짜가 있어야만 저장된다.
+-- 3. 회원은 일반 개인정보 동의와 건강정보(민감정보) 동의를 각각 받고, 동의 날짜가 있어야만 저장된다.
 -- 4. 관리자도 회원·수업·회고 같은 강사의 건강 기록에는 접근하지 않는다.
--- 5. 감사 로그에는 민감한 본문을 복사하지 않는다(메타데이터만).
+-- 5. 감사 로그에는 민감한 본문을 복사하지 않는다(메타데이터만). 최소 2년 보관.
+-- 6. 회원 기록은 마지막 수업 후 1년이 지나면 삭제 대상이 된다(private.purge_expired_members).
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -154,23 +155,30 @@ create table public.members (
     check (char_length(display_name_or_code) between 1 and 50),
   stage public.member_stage not null,
   pregnancy_week smallint check (pregnancy_week between 1 and 42),
-  postpartum_month smallint check (postpartum_month between 0 and 120),
+  postpartum_month smallint check (postpartum_month between 0 and 60),
   goals text check (char_length(goals) <= 2000),
   exercise_history text check (char_length(exercise_history) <= 2000),
   member_reported_notes text check (char_length(member_reported_notes) <= 2000),
   coach_notes text check (char_length(coach_notes) <= 2000),
   status public.record_status not null default 'active',
-  -- 동의 기록 필수: 동의(true)와 동의 날짜가 없으면 저장되지 않는다.
-  consent_given boolean not null check (consent_given = true),
-  consent_date date not null check (consent_date <= current_date + 1),
+  -- 동의 기록 필수: 두 가지 동의(true)와 각각의 동의 날짜가 없으면 저장되지 않는다.
+  general_consent_given boolean not null check (general_consent_given = true),
+  general_consent_date date not null check (general_consent_date <= current_date + 1),
+  health_consent_given boolean not null check (health_consent_given = true),
+  health_consent_date date not null check (health_consent_date <= current_date + 1),
+  -- 보관 기간 계산용: 마지막 수업 날짜 (sessions 트리거가 자동 갱신)
+  last_session_date date,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   -- sessions에서 (회원, 강사) 짝을 강제하기 위한 키
   unique (id, owner_expert_id)
 );
-comment on table public.members is '강사가 관리하는 회원. 가명/코드 사용 권장. 동의 여부·날짜 필수.';
-comment on column public.members.member_reported_notes is '회원이 직접 표현한 불편감·컨디션';
-comment on column public.members.coach_notes is '강사의 관찰·메모';
+comment on table public.members is '강사가 관리하는 회원. 가명/코드 사용 권장. 일반·건강정보 동의 여부와 날짜 필수. 마지막 수업 후 1년 뒤 삭제 대상.';
+comment on column public.members.member_reported_notes is '회원이 직접 표현한 불편감·컨디션. 진단명·복용 약·실명·연락처 입력 금지.';
+comment on column public.members.coach_notes is '강사의 관찰·메모. 진단명·복용 약·실명·연락처 입력 금지.';
+comment on column public.members.general_consent_given is '개인정보 수집·이용 일반 동의';
+comment on column public.members.health_consent_given is '건강정보(민감정보) 처리 별도 동의';
+comment on column public.members.last_session_date is '마지막 수업 날짜. 보관 기간(마지막 수업 후 1년) 계산용';
 
 create index members_owner_idx on public.members (owner_expert_id);
 
@@ -229,6 +237,37 @@ create index sessions_member_idx on public.sessions (member_id);
 create trigger sessions_set_updated_at
   before update on public.sessions
   for each row execute function private.set_updated_at();
+
+-- 회원의 마지막 수업 날짜 자동 갱신 (보관 기간 계산용)
+create or replace function private.refresh_member_last_session()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  target uuid;
+begin
+  for target in
+    select distinct m from unnest(array[
+      case when tg_op in ('INSERT', 'UPDATE') then new.member_id end,
+      case when tg_op in ('UPDATE', 'DELETE') then old.member_id end
+    ]) as m where m is not null
+  loop
+    update public.members
+    set last_session_date = (
+      select max(session_date) from public.sessions where member_id = target
+    )
+    where id = target;
+  end loop;
+  return null;
+end;
+$$;
+revoke all on function private.refresh_member_last_session() from public, anon, authenticated;
+
+create trigger sessions_refresh_member_last_session
+  after insert or update of session_date, member_id or delete on public.sessions
+  for each row execute function private.refresh_member_last_session();
 
 alter table public.sessions enable row level security;
 
@@ -537,7 +576,7 @@ create table public.audit_events (
     check (pg_column_size(metadata_minimal) <= 2048),
   created_at timestamptz not null default now()
 );
-comment on table public.audit_events is '중요 변경 이벤트. 건강 기록 등 민감 본문은 넣지 않는다.';
+comment on table public.audit_events is '중요 변경·접속 기록. 건강 기록 등 민감 본문은 넣지 않는다. 앱에서 수정·삭제 불가, 최소 2년 보관(개인정보 안전성 확보조치 기준 접속기록 보관 고려).';
 
 create index audit_events_actor_idx on public.audit_events (actor_id, created_at desc);
 
@@ -573,3 +612,36 @@ grant select, insert on public.audit_events to authenticated;
 
 grant select on public.education_modules, public.education_contents to anon;
 grant insert on public.contact_inquiries to anon;
+
+-- =====================================================================
+-- 보관 기간: 마지막 수업 후 1년이 지난 회원 기록 삭제
+-- - 수업이 없는 회원은 등록일 기준 1년.
+-- - 회원을 지우면 수업·운동 항목·회고가 함께 지워진다(cascade).
+-- - 감사 로그에는 삭제 건수만 남긴다(회원 정보 복사 금지).
+-- - 앱 사용자는 실행할 수 없다. 자동 실행(pg_cron 등)은 Sprint 6에서 설정.
+-- =====================================================================
+create or replace function private.purge_expired_members(dry_run boolean default true)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  n integer;
+begin
+  if dry_run then
+    select count(*) into n from public.members
+    where coalesce(last_session_date, created_at::date) < current_date - interval '1 year';
+    return n;
+  end if;
+
+  delete from public.members
+  where coalesce(last_session_date, created_at::date) < current_date - interval '1 year';
+  get diagnostics n = row_count;
+
+  insert into public.audit_events (actor_id, action, entity_type, metadata_minimal)
+  values (null, 'retention_purge', 'members', jsonb_build_object('deleted_count', n));
+  return n;
+end;
+$$;
+revoke all on function private.purge_expired_members(boolean) from public, anon, authenticated;
