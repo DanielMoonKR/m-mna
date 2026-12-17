@@ -2,8 +2,10 @@ import { createClient } from "@supabase/supabase-js";
 import { connection } from "next/server";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
-// 배포 확인용: 앱이 켜져 있고 Supabase DB에 연결되는지 알려준다.
-// 개인정보는 다루지 않는다(공개 교육 모듈 개수만 조회).
+// 배포 확인용 주소.
+// - supabase: Supabase에 접속되는지 (주소·공개 키가 맞는지)
+// - database: DB 테이블(마이그레이션)이 준비됐는지
+// 개인정보는 다루지 않는다(공개 교육 모듈 테이블만 조회).
 export async function GET() {
   await connection(); // 요청마다 새로 확인
 
@@ -12,23 +14,31 @@ export async function GET() {
     env = getSupabaseEnv();
   } catch {
     return Response.json(
-      { app: "ok", supabase: "환경변수 없음" },
+      { app: "ok", supabase: "환경변수 없음", database: "확인 불가" },
       { status: 503 },
     );
   }
 
-  const supabase = createClient(env.url, env.publishableKey, {
+  let supabase = "ok";
+  try {
+    const res = await fetch(`${env.url}/auth/v1/health`, {
+      headers: { apikey: env.publishableKey },
+      cache: "no-store",
+    });
+    if (!res.ok) supabase = `연결 실패 (${res.status})`;
+  } catch {
+    supabase = "연결 실패";
+  }
+
+  const client = createClient(env.url, env.publishableKey, {
     auth: { persistSession: false },
   });
-  const { error } = await supabase
-    .from("education_modules")
-    .select("id", { count: "exact", head: true });
+  const { error } = await client.from("education_modules").select("id").limit(1);
+  const database = error ? "테이블 준비 안 됨" : "ok";
 
-  if (error) {
-    return Response.json(
-      { app: "ok", supabase: "연결 실패", detail: error.code ?? "unknown" },
-      { status: 503 },
-    );
-  }
-  return Response.json({ app: "ok", supabase: "ok" });
+  const healthy = supabase === "ok" && database === "ok";
+  return Response.json(
+    { app: "ok", supabase, database },
+    { status: healthy ? 200 : 503 },
+  );
 }

@@ -33,7 +33,8 @@ supabase/tests/          권한 점검 스크립트 (실행 후 자동으로 되
 3. `.env.example`을 `.env.local`로 복사하고 값을 채웁니다.
    값은 Supabase 대시보드 > Project Settings > API에서 확인합니다.
 4. 개발 서버를 켭니다: `npm run dev` → http://localhost:3000
-5. 연결 확인: http://localhost:3000/api/health 에서 `{"app":"ok","supabase":"ok"}`가 보이면 정상입니다.
+5. 연결 확인: http://localhost:3000/api/health 에서 `{"app":"ok","supabase":"ok","database":"ok"}`가 보이면 정상입니다.
+   `database`가 "테이블 준비 안 됨"이면 DB 마이그레이션이 아직 적용되지 않은 상태입니다.
 
 ## 환경변수
 
