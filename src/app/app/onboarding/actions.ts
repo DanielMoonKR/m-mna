@@ -36,5 +36,13 @@ export async function saveProfile(_prev: OnboardingState, formData: FormData): P
     return { status: "error", message: "저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
 
+  // 분석 이벤트 onboarding_completed (PRD 13장): 처음 마칠 때 한 번만. 프로필 내용은 넣지 않는다
+  if (!expert.onboarded) {
+    const { error: auditError } = await supabase
+      .from("audit_events")
+      .insert({ action: "onboarding_completed", entity_type: "profiles", entity_id: expert.id, metadata_minimal: {} });
+    if (auditError) console.error("onboarding audit insert failed", auditError.code);
+  }
+
   redirect("/app");
 }

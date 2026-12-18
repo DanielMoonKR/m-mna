@@ -37,6 +37,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
+        {/* 키보드 사용자를 위한 본문 바로가기 (NFR-03) */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-box focus:bg-surface focus:px-4 focus:py-3 focus:text-sub focus:font-bold focus:text-primary-dark"
+        >
+          본문으로 건너뛰기
+        </a>
         <AuthHashRedirect />
         <ThemeAutoSwitch />
         {children}

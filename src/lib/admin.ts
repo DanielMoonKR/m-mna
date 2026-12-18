@@ -30,3 +30,24 @@ export const INQUIRY_LABELS: Record<InquiryStatus, string> = {
 export function isInquiryStatus(v: unknown): v is InquiryStatus {
   return v === "new" || v === "in_progress" || v === "closed";
 }
+
+/**
+ * PRD 13장 분석 이벤트 ↔ audit_events.action. 감사 기록을 지표로 함께 쓴다
+ * (건강 정보·메모는 기록에 없고 행동 이름과 ID만 있음).
+ */
+export const METRIC_EVENTS = [
+  { key: "signup_completed", label: "가입 완료", actions: ["terms_agreed"] },
+  { key: "onboarding_completed", label: "온보딩 완료", actions: ["onboarding_completed"] },
+  { key: "member_created", label: "회원 등록", actions: ["member_created"] },
+  { key: "session_plan_created", label: "수업 설계", actions: ["session_plan_created", "session_created_from_program"] },
+  { key: "session_completed", label: "수업 완료", actions: ["session_completed"] },
+  { key: "reflection_created", label: "회고 작성", actions: ["reflection_created"] },
+  { key: "education_started", label: "교육 시작", actions: ["education_started"] },
+  { key: "education_completed", label: "교육 완료", actions: ["education_completed"] },
+  { key: "program_saved", label: "프로그램 저장", actions: ["program_created", "program_version_added", "program_copied"] },
+] as const;
+
+/** n일 전 시각(ISO). 화면 컴포넌트 밖에서 계산한다 */
+export function daysAgoIso(days: number): string {
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+}
