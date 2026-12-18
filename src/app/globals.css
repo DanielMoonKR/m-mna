@@ -75,3 +75,19 @@ body {
   line-height: 1.4;
   word-break: keep-all; /* 한글 단어 중간 줄바꿈 방지 */
 }
+
+/*
+ * iOS Safari의 날짜 입력칸은 기본 최소 너비가 있어 부모 영역 밖으로 넘친다.
+ * 기본 모양을 끄고 최소 너비를 0으로 해서 w-full 안에 들어가게 한다.
+ */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+}
+input::-webkit-date-and-time-value {
+  text-align: left;
+}
