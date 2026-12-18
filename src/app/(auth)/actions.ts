@@ -2,7 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { getSupabaseEnv } from "@/lib/supabase/env";
 import { PASSWORD_MIN, safeAppPath, TERMS_VERSION } from "@/lib/site";
 
 export type AuthFormState = {
@@ -47,11 +49,16 @@ export async function requestPasswordReset(
     return { status: "error", message: "이메일 형식을 확인해 주세요.", email };
   }
 
-  const supabase = await createClient();
+  // Supabase 기본 메일 양식을 그대로 쓰므로, 링크는 /auth/callback으로 토큰을 돌려준다(implicit 방식).
+  // PKCE 방식은 요청한 브라우저에서만 열리므로, 휴대폰 메일 앱 등 다른 브라우저에서도 열리도록 이 방식을 쓴다.
+  const { url, publishableKey } = getSupabaseEnv();
+  const supabase = createSupabaseClient(url, publishableKey, {
+    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false },
+  });
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${origin}/auth/confirm`,
+    redirectTo: `${origin}/auth/callback`,
   });
   if (error?.status === 429) {
     return { status: "error", message: "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.", email };

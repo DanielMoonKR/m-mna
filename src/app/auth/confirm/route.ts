@@ -2,8 +2,8 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-// 초대·비밀번호 재설정 메일의 링크가 도착하는 주소.
-// Supabase 메일 양식에서 링크를 아래처럼 바꿔야 한다 (README '인증 메일 설정' 참고):
+// 메일 양식을 직접 고칠 때(사용자 SMTP 연결 후) 쓰는 주소. 지금 기본 양식은 /auth/callback을 쓴다.
+// 양식을 고친다면 링크를 아래처럼 바꾼다:
 //   초대:   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite
 //   재설정: {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery
 const NEXT_BY_TYPE: Partial<Record<EmailOtpType, string>> = {

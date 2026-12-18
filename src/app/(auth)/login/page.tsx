@@ -7,7 +7,7 @@ import { LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "로그인 | MomFlow Pro" };
 
 const NOTICES: Record<string, string> = {
-  link_expired: "링크가 만료됐거나 이미 사용됐어요. 비밀번호 재설정을 다시 요청해 주세요.",
+  link_expired: "링크가 만료됐거나 이미 사용됐어요. 초대 메일이라면 운영자에게 다시 보내 달라고 요청하고, 비밀번호 재설정이라면 아래에서 다시 요청해 주세요.",
 };
 
 async function LoginFormWithParams({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
