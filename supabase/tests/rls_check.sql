@@ -278,6 +278,57 @@ end $$;
 -- 강사 A로 다시 로그인
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
 
+-- ---------------- Sprint 4: 교육 ----------------
+-- 6-8) (강사 A) 게시된 교육만 보이고 교육은 고칠 수 없다. 진도·메모는 본인 것만, 연결은 본인 회원·수업만
+reset role;
+insert into public.education_modules (id, title, publish_status) values
+  ('00000000-0000-4000-8000-0000000000e1', '테스트 게시 모듈', 'published'),
+  ('00000000-0000-4000-8000-0000000000e2', '테스트 초안 모듈', 'draft');
+insert into public.education_contents (id, module_id, title, content_type, publish_status) values
+  ('00000000-0000-4000-8000-0000000000e3', '00000000-0000-4000-8000-0000000000e1', '게시 콘텐츠', 'task', 'published'),
+  ('00000000-0000-4000-8000-0000000000e4', '00000000-0000-4000-8000-0000000000e2', '초안 콘텐츠', 'article', 'published');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+do $$
+declare n int;
+begin
+  if exists (select 1 from public.education_modules where id = '00000000-0000-4000-8000-0000000000e2') then
+    raise exception '실패: 강사가 초안 모듈을 봄';
+  end if;
+  if exists (select 1 from public.education_contents where id = '00000000-0000-4000-8000-0000000000e4') then
+    raise exception '실패: 강사가 초안 모듈의 콘텐츠를 봄';
+  end if;
+  update public.education_modules set title = '침범' where id = '00000000-0000-4000-8000-0000000000e1';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception '실패: 강사가 교육 모듈을 수정함'; end if;
+  insert into public.education_progress (content_id, status, notes, linked_member_id, linked_session_id)
+  values ('00000000-0000-4000-8000-0000000000e3', 'in_progress', '메모',
+          '00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2');
+  begin
+    update public.education_progress set status = 'completed' where content_id = '00000000-0000-4000-8000-0000000000e3';
+    raise exception '실패: 완료 시각 없이 교육 완료';
+  exception when check_violation then null;
+  end;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+do $$
+begin
+  if (select count(*) from public.education_progress) <> 0 then raise exception '실패: B가 A의 교육 진도를 봄'; end if;
+  begin
+    insert into public.education_progress (content_id, linked_member_id)
+    values ('00000000-0000-4000-8000-0000000000e3', '00000000-0000-4000-8000-0000000000a1');
+    raise exception '실패: B가 A의 회원을 과제에 연결함';
+  exception when foreign_key_violation then null;
+  end;
+  begin
+    insert into public.education_progress (content_id, linked_session_id)
+    values ('00000000-0000-4000-8000-0000000000e3', '00000000-0000-4000-8000-0000000000a2');
+    raise exception '실패: B가 A의 수업을 과제에 연결함';
+  exception when foreign_key_violation then null;
+  end;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+
 -- ---------------- 로그인하지 않은 방문자 ----------------
 reset role;
 set local role anon;

@@ -77,7 +77,7 @@ async function MemberList({ searchParams }: { searchParams: Promise<Record<strin
               key={f.value}
               href={filterHref(f.value, q)}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sub font-medium ${
+              className={`inline-flex min-h-11 shrink-0 whitespace-nowrap items-center rounded-full border px-4 text-sub font-medium ${
                 active ? "border-primary-dark bg-primary-light text-primary-dark" : "border-sand bg-surface text-muted"
               }`}
             >

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ButtonLink, Card, Chip, FormMessage } from "@/components/ui";
 import { requireExpert } from "@/lib/auth";
 import { stageText, type Member } from "@/lib/members";
+import { getContinueLearning } from "@/lib/education-server";
 import { getSessionOverview } from "@/lib/session-list";
 import { SessionRow } from "./sessions/session-row";
 import { createClient } from "@/lib/supabase/server";
@@ -23,7 +24,7 @@ async function Dashboard() {
   if (!expert.onboarded) redirect("/app/onboarding");
 
   const supabase = await createClient();
-  const [memberCount, overview, recent] = await Promise.all([
+  const [memberCount, overview, recent, learning] = await Promise.all([
     supabase.from("members").select("id", { count: "exact", head: true }).eq("status", "active"),
     getSessionOverview(),
     supabase
@@ -32,6 +33,7 @@ async function Dashboard() {
       .eq("status", "active")
       .order("updated_at", { ascending: false })
       .limit(3),
+    getContinueLearning().catch(() => null),
   ]);
   const recentMembers = (recent.data ?? []) as Pick<Member, "id" | "display_name_or_code" | "stage" | "pregnancy_week" | "postpartum_month">[];
   const loadFailed = Boolean(memberCount.error || overview.error || recent.error);
@@ -112,6 +114,23 @@ async function Dashboard() {
           </ul>
         )}
         <ButtonLink href="/app/members/new" variant="secondary" className="mt-3 w-full">+ 회원 추가</ButtonLink>
+      </section>
+
+      <section className="mt-7">
+        <div className="flex items-center justify-between">
+          <h2 className="text-section">교육 이어보기</h2>
+          <Link href="/app/education" className="inline-flex min-h-11 items-center text-sub font-medium text-primary-dark">전체 보기</Link>
+        </div>
+        {learning ? (
+          <Link href={`/app/education/${learning.content.module_id}/${learning.content.id}`} className="mt-3 block rounded-card border border-sand bg-surface p-4 hover:border-primary">
+            <p className="text-caption font-medium text-muted">{learning.moduleTitle}</p>
+            <p className="text-[16px] font-bold">{learning.content.title}</p>
+          </Link>
+        ) : (
+          <Card className="mt-3">
+            <p className="text-body text-muted">교육을 시작하면 이어볼 곳이 여기에 보여요.</p>
+          </Card>
+        )}
       </section>
 
     </>

@@ -8,6 +8,7 @@ const TABS = [
   { href: "/app", label: "홈", match: (p: string) => p === "/app" },
   { href: "/app/members", label: "회원", match: (p: string) => p.startsWith("/app/members") },
   { href: "/app/sessions", label: "수업", match: (p: string) => p.startsWith("/app/sessions") },
+  { href: "/app/education", label: "교육", match: (p: string) => p.startsWith("/app/education") },
 ] as const;
 
 export function AppTabBar() {
