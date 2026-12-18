@@ -21,13 +21,13 @@ function OptionGroup({ name, legend, options, defaultValue, error }: {
         {options.map((opt) => (
           <label key={opt} className="relative">
             <input type="radio" name={name} value={opt} defaultChecked={defaultValue === opt} className="peer sr-only" />
-            <span className="flex min-h-12 cursor-pointer items-center justify-center rounded-box border border-sand bg-surface px-3 text-body peer-checked:border-sage-dark peer-checked:bg-sage-light peer-checked:font-bold peer-checked:text-sage-dark peer-focus-visible:ring-2 peer-focus-visible:ring-sage">
+            <span className="flex min-h-12 cursor-pointer items-center justify-center rounded-box border border-sand bg-surface px-3 text-body peer-checked:border-primary-dark peer-checked:bg-primary-light peer-checked:font-bold peer-checked:text-primary-dark peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
               {opt}
             </span>
           </label>
         ))}
       </div>
-      {error && <p className="text-caption text-coral-dark" role="alert">{error}</p>}
+      {error && <p className="text-caption text-caution-dark" role="alert">{error}</p>}
     </fieldset>
   );
 }

@@ -42,7 +42,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
         {pending ? "로그인 중…" : "로그인"}
       </button>
 
-      <Link href="/forgot-password" className="flex min-h-11 items-center justify-center text-sub font-medium text-sage-dark">
+      <Link href="/forgot-password" className="flex min-h-11 items-center justify-center text-sub font-medium text-primary-dark">
         비밀번호를 잊으셨나요?
       </Link>
     </form>

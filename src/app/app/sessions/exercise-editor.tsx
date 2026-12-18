@@ -66,11 +66,11 @@ export function ExerciseEditor({ name, initial, suggestions, max = EXERCISE_MAX,
           return (
             <li key={row.key} className="rounded-card border border-sand bg-surface p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sub font-bold text-sage-dark">{index + 1}번 운동</span>
+                <span className="text-sub font-bold text-primary-dark">{index + 1}번 운동</span>
                 <div className="flex gap-1.5">
                   <button type="button" onClick={() => move(index, -1)} disabled={index === 0} className={smallButton} aria-label={`${index + 1}번 운동 위로`}>↑</button>
                   <button type="button" onClick={() => move(index, 1)} disabled={index === rows.length - 1} className={smallButton} aria-label={`${index + 1}번 운동 아래로`}>↓</button>
-                  <button type="button" onClick={() => remove(row.key)} className={`${smallButton} text-coral-dark`} aria-label={`${index + 1}번 운동 삭제`}>삭제</button>
+                  <button type="button" onClick={() => remove(row.key)} className={`${smallButton} text-caution-dark`} aria-label={`${index + 1}번 운동 삭제`}>삭제</button>
                 </div>
               </div>
               <div className="mt-3 flex flex-col gap-3">
@@ -90,7 +90,7 @@ export function ExerciseEditor({ name, initial, suggestions, max = EXERCISE_MAX,
                   );
                 })}
                 {!expanded && (
-                  <button type="button" onClick={() => setOpen((s) => new Set(s).add(row.key))} className="inline-flex min-h-11 items-center self-start text-sub font-medium text-sage-dark">
+                  <button type="button" onClick={() => setOpen((s) => new Set(s).add(row.key))} className="inline-flex min-h-11 items-center self-start text-sub font-medium text-primary-dark">
                     + 강도·반복, 큐잉, 대체안 적기
                   </button>
                 )}
@@ -101,7 +101,7 @@ export function ExerciseEditor({ name, initial, suggestions, max = EXERCISE_MAX,
       </ol>
 
       {rows.length < max && (
-        <button type="button" onClick={add} className="inline-flex min-h-12 items-center justify-center rounded-button border border-dashed border-sage bg-surface text-[15px] font-bold text-sage-dark">
+        <button type="button" onClick={add} className="inline-flex min-h-12 items-center justify-center rounded-button border border-dashed border-primary bg-surface text-[15px] font-bold text-primary-dark">
           {addLabel}
         </button>
       )}

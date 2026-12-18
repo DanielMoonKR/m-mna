@@ -6,7 +6,7 @@ const buttonBase =
   "inline-flex min-h-12 items-center justify-center rounded-button px-5 text-[15px] font-bold transition-opacity disabled:opacity-60";
 
 export const buttonStyles = {
-  primary: `${buttonBase} bg-sage-dark text-white hover:opacity-90`,
+  primary: `${buttonBase} bg-primary text-white hover:bg-primary-dark`,
   secondary: `${buttonBase} border border-sand bg-surface text-ink hover:bg-ivory`,
 };
 
@@ -26,7 +26,7 @@ export function Card({ className = "", children }: { className?: string; childre
 
 export function Chip({ tone = "stage", children }: { tone?: "stage" | "caution"; children: ReactNode }) {
   const cls =
-    tone === "stage" ? "bg-sage-light text-sage-dark" : "bg-coral-light text-coral-dark";
+    tone === "stage" ? "bg-primary-light text-primary-dark" : "bg-caution-light text-caution-dark";
   return (
     <span className={`inline-flex rounded-full px-3 py-1 text-sub font-medium ${cls}`}>
       {children}
@@ -35,7 +35,7 @@ export function Chip({ tone = "stage", children }: { tone?: "stage" | "caution";
 }
 
 export const inputStyles =
-  "block min-h-12 w-full rounded-box border border-sand bg-surface px-3 text-body text-ink placeholder:text-muted focus:border-sage-dark focus:outline-none focus:ring-2 focus:ring-sage-light";
+  "block min-h-12 w-full rounded-box border border-sand bg-surface px-3 text-body text-ink placeholder:text-muted focus:border-primary-dark focus:outline-none focus:ring-2 focus:ring-primary-light";
 
 export function Field({
   label,
@@ -61,7 +61,7 @@ export function Field({
       {children}
       {hint && !error && <p className="text-caption text-muted">{hint}</p>}
       {error && (
-        <p className="text-caption text-coral-dark" role="alert">
+        <p className="text-caption text-caution-dark" role="alert">
           {error}
         </p>
       )}
@@ -69,10 +69,10 @@ export function Field({
   );
 }
 
-/** 폼 결과 안내. 성공은 세이지, 오류는 코랄 */
+/** 폼 결과 안내. 성공은 다홍(primary), 오류는 앰버(caution) */
 export function FormMessage({ tone, children }: { tone: "success" | "error"; children: ReactNode }) {
   const cls =
-    tone === "success" ? "bg-sage-light text-sage-dark" : "bg-coral-light text-coral-dark";
+    tone === "success" ? "bg-primary-light text-primary-dark" : "bg-caution-light text-caution-dark";
   return (
     <p className={`rounded-box px-4 py-3 text-sub font-medium ${cls}`} role={tone === "error" ? "alert" : "status"}>
       {children}
@@ -98,7 +98,7 @@ export function Checkbox({
         name={name}
         type="checkbox"
         defaultChecked={defaultChecked}
-        className="mt-0.5 size-5 shrink-0 accent-sage-dark"
+        className="mt-0.5 size-5 shrink-0 accent-primary-dark"
       />
       <span className="text-sub text-ink">{children}</span>
     </label>

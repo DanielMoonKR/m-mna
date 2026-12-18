@@ -37,7 +37,7 @@ async function Complete({ params }: { params: Promise<{ id: string }> }) {
 export default function CompletePage({ params }: PageProps<"/app/sessions/[id]/complete">) {
   return (
     <>
-      <p className="text-sub font-medium text-sage-dark">수업 완료</p>
+      <p className="text-sub font-medium text-primary-dark">수업 완료</p>
       <Suspense fallback={<p className="text-body mt-2 text-muted">불러오는 중…</p>}>
         <Complete params={params} />
       </Suspense>

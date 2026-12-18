@@ -12,7 +12,7 @@ export default function ForgotPasswordPage() {
       <div className="mt-7">
         <ResetForm />
       </div>
-      <Link href="/login" className="mt-6 flex min-h-11 items-center justify-center text-sub font-medium text-sage-dark">
+      <Link href="/login" className="mt-6 flex min-h-11 items-center justify-center text-sub font-medium text-primary-dark">
         로그인으로 돌아가기
       </Link>
     </>

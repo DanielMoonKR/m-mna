@@ -78,7 +78,7 @@ async function MemberList({ searchParams }: { searchParams: Promise<Record<strin
               href={filterHref(f.value, q)}
               aria-current={active ? "page" : undefined}
               className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sub font-medium ${
-                active ? "border-sage-dark bg-sage-light text-sage-dark" : "border-sand bg-surface text-muted"
+                active ? "border-primary-dark bg-primary-light text-primary-dark" : "border-sand bg-surface text-muted"
               }`}
             >
               {f.label}
@@ -96,7 +96,7 @@ async function MemberList({ searchParams }: { searchParams: Promise<Record<strin
           <ul className="flex flex-col gap-2">
             {members.map((m) => (
               <li key={m.id}>
-                <Link href={`/app/members/${m.id}`} className="block rounded-card border border-sand bg-surface p-4 hover:border-sage">
+                <Link href={`/app/members/${m.id}`} className="block rounded-card border border-sand bg-surface p-4 hover:border-primary">
                   <div className="flex items-center justify-between gap-3">
                     <p className="truncate text-[16px] font-bold text-ink">{m.display_name_or_code}</p>
                     <Chip>{stageText(m)}</Chip>
@@ -106,7 +106,7 @@ async function MemberList({ searchParams }: { searchParams: Promise<Record<strin
                     {m.last_session_date ? `최근 수업 ${formatDate(m.last_session_date)}` : "아직 수업 기록 없음"}
                   </p>
                   {m.deletion_scheduled_on && (
-                    <p className="text-caption mt-1.5 font-medium text-coral-dark">
+                    <p className="text-caption mt-1.5 font-medium text-caution-dark">
                       {formatDate(m.deletion_scheduled_on)} 삭제 예정
                     </p>
                   )}

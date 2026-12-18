@@ -91,7 +91,7 @@ export function ContactForm({ defaultType }: { defaultType?: string }) {
           </Checkbox>
         </div>
         {e.consent && (
-          <p className="text-caption text-coral-dark" role="alert">
+          <p className="text-caption text-caution-dark" role="alert">
             {e.consent}
           </p>
         )}

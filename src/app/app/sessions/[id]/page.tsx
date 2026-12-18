@@ -49,7 +49,7 @@ function ExerciseItem({ e, index, completed }: { e: Exercise; index: number; com
     <Card className="flex flex-col gap-2">
       <div className="flex items-start justify-between gap-3">
         <p className="text-[16px] font-bold">
-          <span className="text-sage-dark">{index + 1}. </span>
+          <span className="text-primary-dark">{index + 1}. </span>
           {e.exercise_name}
         </p>
         {completed && <Chip tone={caution ? "caution" : "stage"}>{ACTUAL_STATUS_LABELS[e.actual_status]}</Chip>}
@@ -158,7 +158,7 @@ async function SessionDetail({ params, searchParams }: {
       <section className="mt-7 flex flex-col gap-3" aria-label="수업 관리">
         <DeleteSessionButton sessionId={session.id} />
       </section>
-      <Link href={`/app/members/${member.id}`} className="text-sub mt-4 inline-flex min-h-11 items-center font-medium text-sage-dark">
+      <Link href={`/app/members/${member.id}`} className="text-sub mt-4 inline-flex min-h-11 items-center font-medium text-primary-dark">
         ← {member.display_name_or_code} 회원 상세
       </Link>
     </>

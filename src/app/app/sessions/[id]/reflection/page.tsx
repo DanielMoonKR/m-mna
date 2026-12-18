@@ -46,7 +46,7 @@ async function Reflection({ params, searchParams }: {
 export default function ReflectionPage({ params, searchParams }: PageProps<"/app/sessions/[id]/reflection">) {
   return (
     <>
-      <p className="text-sub font-medium text-sage-dark">회고</p>
+      <p className="text-sub font-medium text-primary-dark">회고</p>
       <Suspense fallback={<p className="text-body mt-2 text-muted">불러오는 중…</p>}>
         <Reflection params={params} searchParams={searchParams} />
       </Suspense>

@@ -17,7 +17,7 @@ async function Onboarding() {
 export default function OnboardingPage() {
   return (
     <>
-      <p className="text-sub font-medium text-sage-dark">1분이면 끝나요</p>
+      <p className="text-sub font-medium text-primary-dark">1분이면 끝나요</p>
       <h1 className="text-h1 mt-1">프로필을 알려 주세요</h1>
       <p className="text-body mt-2 text-muted">수업 설계와 교육 추천에 참고할 최소한의 정보만 받아요.</p>
       <div className="mt-7">

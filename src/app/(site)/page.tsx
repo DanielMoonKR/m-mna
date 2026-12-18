@@ -54,7 +54,7 @@ export default function HomePage() {
           {LOOP_STEPS.map((step, i) => (
             <li key={step.en}>
               <Card className="h-full">
-                <p className="text-sub font-medium text-sage-dark">
+                <p className="text-sub font-medium text-primary-dark">
                   {i + 1}. {step.en}
                 </p>
                 <p className="mt-1 text-[16px] font-bold">{step.ko}</p>
@@ -90,7 +90,7 @@ export default function HomePage() {
             산후 회원을 처음 만났을 때 무엇을 묻고 어떻게 살펴볼지, 수업 설계로 이어가는 방법을
             다뤄요.
           </p>
-          <Link href="/education" className="mt-3 inline-flex min-h-11 items-center text-sub font-bold text-sage-dark">
+          <Link href="/education" className="mt-3 inline-flex min-h-11 items-center text-sub font-bold text-primary-dark">
             교육 프로그램 보기 →
           </Link>
         </Card>
@@ -98,8 +98,8 @@ export default function HomePage() {
 
       {/* CTA */}
       <section className="mx-auto w-full max-w-5xl px-6 pb-14">
-        <div className="rounded-card bg-sage-light p-6">
-          <h2 className="text-h2 text-sage-dark">베타 강사로 함께해 주세요</h2>
+        <div className="rounded-card bg-primary-light p-6">
+          <h2 className="text-h2 text-primary-dark">베타 강사로 함께해 주세요</h2>
           <p className="text-body mt-2">
             산전·산후 회원을 지도하고 계신다면 베타 참여를 신청해 주세요. 확인 후 초대 메일을
             보내 드려요.

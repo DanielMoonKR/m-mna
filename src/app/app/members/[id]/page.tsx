@@ -69,7 +69,7 @@ async function MemberDetail({ params, searchParams }: {
       <div className="mt-5 flex flex-col gap-3">
         {savedMessage && <FormMessage tone="success">{savedMessage}</FormMessage>}
         {member.deletion_scheduled_on && (
-          <p className="rounded-box bg-coral-light px-4 py-3 text-sub text-coral-dark" role="status">
+          <p className="rounded-box bg-caution-light px-4 py-3 text-sub text-caution-dark" role="status">
             마지막 수업 후 1년이 지나 {formatDate(member.deletion_scheduled_on)}에 삭제될 예정이에요. 그 전에 수업을 기록하면 삭제가 취소돼요.
           </p>
         )}
@@ -104,7 +104,7 @@ async function MemberDetail({ params, searchParams }: {
         <section className="mt-7">
           <h2 className="text-section">최근 회고</h2>
           <Card className="mt-3 flex flex-col gap-4">
-            <p className="text-caption font-medium text-sage-dark">{formatDate(latest.session_date)} 수업</p>
+            <p className="text-caption font-medium text-primary-dark">{formatDate(latest.session_date)} 수업</p>
             <InfoBlock title="다음 수업에서 확인할 것" empty="적지 않았어요.">{latest.check_next_time}</InfoBlock>
             <InfoBlock title="유지할 것" empty="적지 않았어요.">{latest.keep_next_time}</InfoBlock>
             <InfoBlock title="조정할 것" empty="적지 않았어요.">{latest.change_next_time}</InfoBlock>
@@ -125,7 +125,7 @@ async function MemberDetail({ params, searchParams }: {
               const needsReflection = s.status === "completed" && !hasReflection;
               return (
                 <li key={s.id}>
-                  <Link href={`/app/sessions/${s.id}`} className="block rounded-card border border-sand bg-surface p-4 hover:border-sage">
+                  <Link href={`/app/sessions/${s.id}`} className="block rounded-card border border-sand bg-surface p-4 hover:border-primary">
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-body font-bold">{formatDate(s.session_date)}</span>
                       {needsReflection ? (
@@ -165,7 +165,7 @@ async function MemberDetail({ params, searchParams }: {
         <DeleteMemberButton memberId={member.id} />
       </section>
 
-      <Link href="/app/members" className="text-sub mt-7 inline-flex min-h-11 items-center font-medium text-sage-dark">
+      <Link href="/app/members" className="text-sub mt-7 inline-flex min-h-11 items-center font-medium text-primary-dark">
         ← 회원 목록
       </Link>
     </>

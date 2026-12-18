@@ -32,7 +32,7 @@ async function NewMember() {
 export default function NewMemberPage() {
   return (
     <>
-      <p className="text-sub font-medium text-sage-dark">회원</p>
+      <p className="text-sub font-medium text-primary-dark">회원</p>
       <h1 className="text-h1 mt-1">회원 추가</h1>
       <p className="text-body mt-2 text-muted">수업 준비에 필요한 최소한의 정보만 적어 주세요.</p>
       <div className="mt-7">
