@@ -336,9 +336,11 @@ values ('00000000-0000-4000-8000-0000000000f1', 1, '{"exercises":[{"exercise_nam
 do $$
 declare n int;
 begin
-  update public.program_versions set change_note = '고침' where program_id = '00000000-0000-4000-8000-0000000000f1';
-  get diagnostics n = row_count;
-  if n <> 0 then raise exception '실패: 프로그램 버전이 수정됨'; end if;
+  begin
+    update public.program_versions set change_note = '고침' where program_id = '00000000-0000-4000-8000-0000000000f1';
+    raise exception '실패: 프로그램 버전이 수정됨';
+  exception when insufficient_privilege then null;
+  end;
   begin
     insert into public.program_versions (program_id, version_no) values ('00000000-0000-4000-8000-0000000000f1', 1);
     raise exception '실패: 같은 버전 번호가 두 번 저장됨';
