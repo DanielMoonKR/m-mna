@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// 강사 앱 하단 탭. 회고는 수업 탭의 '회고 필요'에서 연다.
+// 강사 앱 상단 탭(로고 아래, 스크롤해도 위에 고정). 회고는 수업 탭의 '회고 필요'에서 연다.
 const TABS = [
   { href: "/app", label: "홈", match: (p: string) => p === "/app" },
   { href: "/app/members", label: "회원", match: (p: string) => p.startsWith("/app/members") },
@@ -18,8 +18,8 @@ export function AppTabBar() {
 export function TabBarView({ pathname = "" }: { pathname?: string }) {
   if (pathname.startsWith("/app/onboarding")) return null;
   return (
-    <nav aria-label="앱 메뉴" className="sticky bottom-0 z-10 border-t border-sand bg-surface">
-      <ul className="mx-auto flex max-w-[480px]">
+    <nav aria-label="앱 메뉴" className="sticky top-0 z-10 border-b border-sand bg-ivory">
+      <ul className="flex px-6">
         {TABS.map((t) => {
           const active = t.match(pathname);
           return (
@@ -27,7 +27,7 @@ export function TabBarView({ pathname = "" }: { pathname?: string }) {
               <Link
                 href={t.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 items-center justify-center text-[15px] font-bold ${active ? "text-sage-dark" : "text-muted"}`}
+                className={`-mb-px flex min-h-12 items-center justify-center border-b-2 text-[15px] font-bold ${active ? "border-sage-dark text-sage-dark" : "border-transparent text-muted hover:text-ink"}`}
               >
                 {t.label}
               </Link>
