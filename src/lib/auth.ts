@@ -1,6 +1,6 @@
 import "server-only";
 
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurrentExpert = {
@@ -57,4 +57,14 @@ export async function requireActiveExpert(nextPath = "/app"): Promise<CurrentExp
   if (expert.status !== "active") redirect("/app");
   if (!expert.onboarded) redirect("/app/onboarding");
   return expert;
+}
+
+/**
+ * /admin 화면용: 로그인 + 활성 관리자만. 관리자가 아니면 화면이 없는 것처럼 404.
+ * 실제 데이터 보호는 DB RLS(private.is_admin)가 한다.
+ */
+export async function requireAdmin(nextPath = "/admin"): Promise<CurrentExpert> {
+  const user = await requireExpert(nextPath);
+  if (user.role !== "admin" || user.status !== "active") notFound();
+  return user;
 }

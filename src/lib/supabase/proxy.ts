@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "./env";
 
-// 요청마다 로그인 세션을 갱신하고, 로그인하지 않은 사용자가 /app에 들어오면 로그인으로 보낸다.
+// 요청마다 로그인 세션을 갱신하고, 로그인하지 않은 사용자가 /app·/admin에 들어오면 로그인으로 보낸다.
 // 이 검사는 1차 방어일 뿐이고, 실제 데이터 보호는 서버 코드의 확인과 DB RLS가 담당한다.
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -31,7 +31,7 @@ export async function updateSession(request: NextRequest) {
   const isLoggedIn = Boolean(data?.claims?.sub);
 
   const { pathname, search } = request.nextUrl;
-  if (!isLoggedIn && (pathname === "/app" || pathname.startsWith("/app/"))) {
+  if (!isLoggedIn && /^\/(app|admin)(\/|$)/.test(pathname)) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";

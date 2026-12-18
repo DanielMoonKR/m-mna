@@ -329,6 +329,109 @@ begin
 end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
 
+-- 6-9) (Sprint 5) 프로그램은 본인 것만, 버전은 추가만. 관리자 함수·교육 관리는 관리자만
+insert into public.programs (id, title) values ('00000000-0000-4000-8000-0000000000f1', 'A 프로그램');
+insert into public.program_versions (program_id, version_no, content_json, change_note)
+values ('00000000-0000-4000-8000-0000000000f1', 1, '{"exercises":[{"exercise_name":"호흡"}]}', '처음 저장');
+do $$
+declare n int;
+begin
+  update public.program_versions set change_note = '고침' where program_id = '00000000-0000-4000-8000-0000000000f1';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception '실패: 프로그램 버전이 수정됨'; end if;
+  begin
+    insert into public.program_versions (program_id, version_no) values ('00000000-0000-4000-8000-0000000000f1', 1);
+    raise exception '실패: 같은 버전 번호가 두 번 저장됨';
+  exception when unique_violation then null;
+  end;
+  begin
+    insert into public.program_versions (program_id, version_no, content_json)
+    values ('00000000-0000-4000-8000-0000000000f1', 2, jsonb_build_object('x', repeat('가', 40000)));
+    raise exception '실패: 너무 큰 버전 내용이 저장됨';
+  exception when check_violation then null;
+  end;
+  begin
+    perform public.admin_list_experts();
+    raise exception '실패: 강사가 관리자 계정 목록을 봄';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.admin_set_account_status('00000000-0000-4000-8000-00000000000b', 'inactive');
+    raise exception '실패: 강사가 다른 강사 상태를 바꿈';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.education_modules (title) values ('강사가 만든 모듈');
+    raise exception '실패: 강사가 교육 모듈을 만듦';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.profiles set status = 'inactive' where id = '00000000-0000-4000-8000-00000000000a';
+    raise exception '실패: 강사가 자기 계정 상태를 바꿈';
+  exception when insufficient_privilege then null;
+  end;
+  if exists (select 1 from public.contact_inquiries) then raise exception '실패: 강사가 문의를 봄'; end if;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+do $$
+declare n int;
+begin
+  if exists (select 1 from public.programs where id = '00000000-0000-4000-8000-0000000000f1') then raise exception '실패: B가 A의 프로그램을 봄'; end if;
+  if exists (select 1 from public.program_versions where program_id = '00000000-0000-4000-8000-0000000000f1') then raise exception '실패: B가 A의 프로그램 버전을 봄'; end if;
+  begin
+    insert into public.program_versions (program_id, version_no) values ('00000000-0000-4000-8000-0000000000f1', 9);
+    raise exception '실패: B가 A의 프로그램에 버전을 추가함';
+  exception when insufficient_privilege then null;
+  end;
+  delete from public.programs where id = '00000000-0000-4000-8000-0000000000f1';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception '실패: B가 A의 프로그램을 지움'; end if;
+end $$;
+-- 강사 B를 관리자로 지정(테스트 안에서만, DB에서만 가능)
+reset role;
+update public.profiles set role = 'admin' where id = '00000000-0000-4000-8000-00000000000b';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+do $$
+begin
+  if (select count(*) from public.admin_list_experts() where id = '00000000-0000-4000-8000-00000000000a' and member_count >= 1) <> 1 then
+    raise exception '실패: 관리자가 계정 목록을 못 봄';
+  end if;
+  if exists (select 1 from public.programs) then raise exception '실패: 관리자가 강사 프로그램을 봄'; end if;
+  if exists (select 1 from public.members) then raise exception '실패: 관리자가 회원 건강 기록을 봄'; end if;
+  perform public.admin_set_account_status('00000000-0000-4000-8000-00000000000a', 'inactive');
+  if (select status from public.profiles where id = '00000000-0000-4000-8000-00000000000a') <> 'inactive' then
+    raise exception '실패: 관리자가 계정 상태를 못 바꿈';
+  end if;
+  if not exists (select 1 from public.audit_events where action = 'expert_status_changed' and entity_id = '00000000-0000-4000-8000-00000000000a') then
+    raise exception '실패: 계정 상태 변경이 기록되지 않음';
+  end if;
+  begin
+    perform public.admin_set_account_status('00000000-0000-4000-8000-00000000000b', 'inactive');
+    raise exception '실패: 관리자가 자기 상태를 바꿈';
+  exception when insufficient_privilege then null;
+  end;
+  insert into public.education_modules (id, title) values ('00000000-0000-4000-8000-0000000000e5', '관리자 초안');
+  update public.education_modules set publish_status = 'published' where id = '00000000-0000-4000-8000-0000000000e5';
+  if not exists (select 1 from public.education_modules where id = '00000000-0000-4000-8000-0000000000e2') then
+    raise exception '실패: 관리자가 초안 모듈을 못 봄';
+  end if;
+end $$;
+-- 비활성이 된 강사 A는 새 프로그램을 만들 수 없다
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+do $$
+begin
+  begin
+    insert into public.programs (title) values ('비활성 강사 프로그램');
+    raise exception '실패: 비활성 강사가 프로그램을 만듦';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+update public.profiles set status = 'active', role = 'expert' where id in ('00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000b');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+
 -- ---------------- 로그인하지 않은 방문자 ----------------
 reset role;
 set local role anon;

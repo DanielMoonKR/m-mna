@@ -15,6 +15,7 @@ import {
   UUID_RE,
   type ExerciseDraft,
 } from "@/lib/sessions";
+import { readContent } from "@/lib/programs";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = {
@@ -100,17 +101,31 @@ export async function createSession(prev: FormState, formData: FormData): Promis
   const memberId = String(formData.get("memberId") ?? "");
   const sessionDate = String(formData.get("sessionDate") ?? "").trim();
   const copyPrevious = formData.get("copyPrevious") === "on";
-  const values = { memberId, sessionDate, copyPrevious: copyPrevious ? "on" : "" };
+  const programId = String(formData.get("programId") ?? "");
+  const values = { memberId, sessionDate, copyPrevious: copyPrevious ? "on" : "", programId };
 
   const errors: Record<string, string> = {};
   if (!UUID_RE.test(memberId)) errors.memberId = "회원을 골라 주세요.";
   if (!isValidDate(sessionDate)) errors.sessionDate = "수업 날짜를 확인해 주세요.";
+  if (programId && !UUID_RE.test(programId)) errors.programId = "프로그램을 다시 골라 주세요.";
   if (Object.keys(errors).length > 0) return err(prev, "입력한 내용을 확인해 주세요.", { errors, values });
 
   const supabase = await createClient();
-  // 지난 수업 운동 불러오기 (PRD 검토 C2): 가장 최근 수업의 운동 목록만 복사
   let copied: ExerciseDraft[] = [];
-  if (copyPrevious) {
+  if (programId) {
+    // 프로그램으로 수업 시작 (PRD 검토 C3): 프로그램 최신 버전의 운동 순서를 복사. 본인 프로그램만(RLS)
+    const { data: versions, error: vError } = await supabase
+      .from("program_versions")
+      .select("content_json")
+      .eq("program_id", programId)
+      .order("version_no", { ascending: false })
+      .limit(1);
+    if (vError || !versions?.[0]) {
+      return err(prev, "프로그램을 찾을 수 없어요.", { errors: { programId: "프로그램을 다시 골라 주세요." }, values });
+    }
+    copied = readContent(versions[0].content_json).exercises.slice(0, EXERCISE_MAX);
+  } else if (copyPrevious) {
+    // 지난 수업 운동 불러오기 (PRD 검토 C2): 가장 최근 수업의 운동 목록만 복사
     const { data: last } = await supabase
       .from("sessions")
       .select("id")
@@ -152,7 +167,7 @@ export async function createSession(prev: FormState, formData: FormData): Promis
   if (copied.length > 0 && !(await syncExercises(supabase, data.id, copied))) {
     console.error("copy exercises failed");
   }
-  await audit(supabase, "session_plan_created", "sessions", data.id);
+  await audit(supabase, programId ? "session_created_from_program" : "session_plan_created", "sessions", data.id);
   done(`/app/sessions/${data.id}/edit?new=1`);
 }
 

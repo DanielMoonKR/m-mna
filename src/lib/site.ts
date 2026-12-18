@@ -33,7 +33,8 @@ export const INQUIRY_TYPES = [
 /** 로그인 후 이동할 주소가 앱 안쪽인지 확인 (외부 주소로 보내는 공격 방지) */
 export function safeAppPath(value: unknown, fallback = "/app"): string {
   if (typeof value !== "string") return fallback;
-  if (!value.startsWith("/app")) return fallback;
+  // /app(강사 앱)과 /admin(관리자)만 허용
+  if (!/^\/(app|admin)(\/|\?|#|$)/.test(value)) return fallback;
   if (value.startsWith("//") || value.includes("\\")) return fallback;
   return value;
 }
