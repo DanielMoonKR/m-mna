@@ -103,6 +103,24 @@ body {
   word-break: keep-all; /* 한글 단어 중간 줄바꿈 방지 */
 }
 
+/* 키보드 포커스 표시 (NFR-03). 마우스·터치로 누를 때는 보이지 않는다 */
+:where(a, button, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-primary-dark);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+main:focus {
+  outline: none;
+}
+
+/* 움직임을 줄이도록 설정한 사용자 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
 /*
  * iOS Safari의 날짜 입력칸은 기본 최소 너비가 있어 부모 영역 밖으로 넘친다.
  * 기본 모양을 끄고 최소 너비를 0으로 해서 w-full 안에 들어가게 한다.

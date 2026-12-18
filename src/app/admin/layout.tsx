@@ -21,7 +21,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       <Suspense fallback={<AdminNavView />}>
         <AdminNav />
       </Suspense>
-      <main className="flex flex-1 flex-col px-6 pt-6 pb-10">{children}</main>
+      <main id="main" tabIndex={-1} className="flex flex-1 flex-col px-6 pt-6 pb-10">{children}</main>
     </div>
   );
 }

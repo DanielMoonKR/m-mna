@@ -21,7 +21,7 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
       <Suspense fallback={<TabBarView />}>
         <AppTabBar />
       </Suspense>
-      <main className="flex flex-1 flex-col px-6 pt-6 pb-8">{children}</main>
+      <main id="main" tabIndex={-1} className="flex flex-1 flex-col px-6 pt-6 pb-8">{children}</main>
       <p className="text-caption px-6 pb-6 text-muted">{HEALTH_DISCLAIMER}</p>
     </div>
   );
