@@ -222,6 +222,62 @@ begin
   end if;
 end $$;
 
+-- ---------------- Sprint 3: 수업·운동·회고 ----------------
+-- 6-6) (강사 A) 수업 완료와 회고: 완료 시각 없이 완료 상태가 될 수 없고, 회고는 수업당 1개
+do $$
+begin
+  begin
+    update public.sessions set status = 'completed' where id = '00000000-0000-4000-8000-0000000000a2';
+    raise exception '실패: 완료 시각 없이 완료됨';
+  exception when check_violation then null;
+  end;
+  update public.session_exercises set actual_status = 'done' where session_id = '00000000-0000-4000-8000-0000000000a2';
+  update public.sessions set status = 'completed', completed_at = now(), actual_notes = '테스트'
+  where id = '00000000-0000-4000-8000-0000000000a2';
+  insert into public.reflections (session_id, check_next_time)
+  values ('00000000-0000-4000-8000-0000000000a2', '다음 확인');
+  begin
+    insert into public.reflections (session_id, check_next_time)
+    values ('00000000-0000-4000-8000-0000000000a2', '두 번째');
+    raise exception '실패: 한 수업에 회고가 두 개 저장됨';
+  exception when unique_violation then null;
+  end;
+end $$;
+
+-- 강사 B로 로그인
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+
+-- 6-7) (강사 B) A의 회고·운동을 보거나, A의 수업에 운동·회고를 붙일 수 없다
+do $$
+declare n int;
+begin
+  if (select count(*) from public.reflections) <> 0 then raise exception '실패: B가 A의 회고를 봄'; end if;
+  begin
+    insert into public.session_exercises (session_id, exercise_name)
+    values ('00000000-0000-4000-8000-0000000000a2', '침범');
+    raise exception '실패: B가 A의 수업에 운동을 추가함';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.reflections (session_id, check_next_time)
+    values ('00000000-0000-4000-8000-0000000000a2', '침범');
+    raise exception '실패: B가 A의 수업에 회고를 씀';
+  exception when foreign_key_violation or unique_violation then null;
+  end;
+  update public.reflections set check_next_time = '침범' where session_id = '00000000-0000-4000-8000-0000000000a2';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception '실패: B가 A의 회고를 수정함'; end if;
+  update public.session_exercises set exercise_name = '침범' where session_id = '00000000-0000-4000-8000-0000000000a2';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception '실패: B가 A의 운동을 수정함'; end if;
+  delete from public.sessions where id = '00000000-0000-4000-8000-0000000000a2';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception '실패: B가 A의 수업을 삭제함'; end if;
+end $$;
+
+-- 강사 A로 다시 로그인
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+
 -- ---------------- 로그인하지 않은 방문자 ----------------
 reset role;
 set local role anon;
