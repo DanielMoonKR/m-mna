@@ -27,7 +27,7 @@ export function MemberBriefing({ member, previous }: { member: SessionMember; pr
       )}
       {next.length > 0 && (
         <div className="rounded-box bg-ivory p-3">
-          <p className="text-caption font-medium text-sage-dark">지난 회고 ({formatDate(previous!.session_date)})</p>
+          <p className="text-caption font-medium text-primary-dark">지난 회고 ({formatDate(previous!.session_date)})</p>
           <dl className="mt-1.5 flex flex-col gap-1.5">
             {next.map(([label, value]) => (
               <div key={label}>

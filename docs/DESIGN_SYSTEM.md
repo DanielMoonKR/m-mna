@@ -9,32 +9,38 @@ MomFlow Pro는 산전·산후 운동 강사가 회원 관리, 수업 설계, 회
 - Figma: https://www.figma.com/design/4EATUXKnDlOcO1XDAU27DQ
   - `Moodboard · MomFlow Pro`, `Components · Home`, `Home · 강사용 (Mobile 390)`
   - 변수 컬렉션 `MomFlow Color`
-- 이 문서와 Figma가 다르면 Figma 변수를 우선한다.
+- 이 문서와 Figma가 다르면 Figma 변수를 우선한다. 단 2026-12-18 키 컬러 변경(세이지 → 다홍)은 이 문서가 최신이며, Figma 변수 `MomFlow Color`는 아직 반영 전이다.
 
 ## 컬러 토큰 (의미당 한 색)
 
-| 토큰 | HEX | 용도 |
-|---|---|---|
-| bg/ivory | #FAF6EE | 앱 배경 (단색만) |
-| surface/white | #FFFFFF | 카드 표면 |
-| brand/sage | #7F9C7B | 정상·완료 상태 |
-| brand/sage-dark | #566F53 | 기본 버튼, 강조 텍스트, 활성 탭 |
-| brand/sage-light | #E3EBDF | 단계 칩·정보 카드 배경 |
-| accent/coral | #EE8A72 | 주의 점, 빠른 기록 버튼 배경 |
-| accent/coral-light | #FCE3DB | 주의 배경 |
-| accent/coral-dark | #B4513A | 주의 텍스트 (코랄 위 흰 글씨 금지) |
-| text/ink | #2E2D29 | 본문 |
-| text/muted | #7C776C | 보조 텍스트 |
-| line/sand | #E7E0D2 | 구분선, 카드 테두리 |
+서비스 키 컬러는 **다홍(vermilion) #FC602A**로 고정한다 (2026-12-18 결정, 이전 세이지 그린 대체).
 
-- 세이지 = 정상·완료·기본 행동, 코랄 = 주의·위험 신호·빠른 기록. 섞어 쓰지 않는다.
-- 코랄 배경 위 텍스트는 text/ink, 연한 코랄 위 텍스트는 accent/coral-dark. 본문 대비 WCAG AA(4.5:1) 이상.
+| 토큰 | HEX | Tailwind | 용도 |
+|---|---|---|---|
+| bg/ivory | #FAF6EE | `bg-ivory` | 앱 배경 (단색만) |
+| surface/white | #FFFFFF | `bg-surface` | 카드 표면 |
+| brand/primary | #FC602A | `primary` | 키 컬러. 그래픽 강조(진행 막대, 점, 아이콘, 활성 테두리·hover 테두리, 포커스 링), 빠른 기록 버튼 배경 |
+| brand/primary-dark | #C23A10 | `primary-dark` | 기본 버튼 배경(흰 글씨), 강조 텍스트, 활성 탭 |
+| brand/primary-light | #FFEDE4 | `primary-light` | 단계 칩·정보 카드·성공 안내 배경 |
+| accent/caution | #F2A93B | `caution` | 주의 점·아이콘 |
+| accent/caution-light | #FDF0D2 | `caution-light` | 주의·오류 배경 |
+| accent/caution-dark | #8A5300 | `caution-dark` | 주의·오류 텍스트 |
+| text/ink | #2E2D29 | `ink` | 본문 |
+| text/muted | #7C776C | `muted` | 보조 텍스트 |
+| line/sand | #E7E0D2 | `sand` | 구분선, 카드 테두리 |
+
+- 다홍 = 브랜드·기본 행동·정상·완료, 앰버 = 주의·위험 신호·오류. 섞어 쓰지 않는다. 키 컬러가 붉은 계열이라 주의 색은 노란 기운의 앰버로 분리했다.
+- 다홍 계열은 이 세 가지(primary, primary-dark, primary-light)만 쓴다. 임의 HEX, 그라데이션 금지.
+- 대비(WCAG AA 4.5:1 기준, 검증값):
+  - 흰 글씨는 primary-dark 배경 위에서만 (5.4:1). **primary(#FC602A) 위 흰 글씨 금지** (3.1:1). primary 배경 위 글씨는 text/ink (4.5:1).
+  - primary-dark 텍스트: 흰 배경 5.4:1, ivory 5.0:1, primary-light 4.7:1.
+  - caution-dark 텍스트: caution-light 배경 5.6:1.
 
 ```css
 :root {
   --bg-ivory: #FAF6EE; --surface-white: #FFFFFF;
-  --brand-sage: #7F9C7B; --brand-sage-dark: #566F53; --brand-sage-light: #E3EBDF;
-  --accent-coral: #EE8A72; --accent-coral-light: #FCE3DB; --accent-coral-dark: #B4513A;
+  --brand-primary: #FC602A; --brand-primary-dark: #C23A10; --brand-primary-light: #FFEDE4;
+  --accent-caution: #F2A93B; --accent-caution-light: #FDF0D2; --accent-caution-dark: #8A5300;
   --text-ink: #2E2D29; --text-muted: #7C776C; --line-sand: #E7E0D2;
   --radius-card: 18px; --radius-button: 14px; --radius-box: 12px;
 }
@@ -54,14 +60,14 @@ MomFlow Pro는 산전·산후 운동 강사가 회원 관리, 수업 설계, 회
 
 ## 컴포넌트
 
-- **StatTile**: 숫자(28 Bold) + 라벨(13 Medium muted). 주의 지표는 coral-light 배경 + coral-dark 숫자.
-- **Chip/Stage**: sage-light 배경, sage-dark 텍스트 (산전 24주, 산후 8주).
-- **Chip/Caution**: coral-light 배경, coral-dark 텍스트 (허리 통증).
-- **ClassCard**: 시간(sage-dark) + 수업명 + 꺾쇠, 메타, 칩 줄, ivory 배경의 수업 전 브리핑.
-- **MemberAlertRow**: 아바타 40 + 이름·단계 + 주의 메모(coral-dark) + 코랄 점.
-- **Button/Primary**: sage-dark 배경, 흰 글씨 15 Bold, 높이 48 이상. 보조 버튼은 흰 배경 + sand 테두리.
-- **Quick add**: 우하단 코랄 알약 버튼 "+ 빠른 기록", 탭 바 위 16px.
-- **Tab bar**: 홈, 회원, 수업, 회고. 활성은 sage-dark, 비활성은 muted.
+- **StatTile**: 숫자(28 Bold) + 라벨(13 Medium muted). 주의 지표는 caution-light 배경 + caution-dark 숫자.
+- **Chip/Stage**: primary-light 배경, primary-dark 텍스트 (산전 24주, 산후 8주).
+- **Chip/Caution**: caution-light 배경, caution-dark 텍스트 (허리 통증).
+- **ClassCard**: 시간(primary-dark) + 수업명 + 꺾쇠, 메타, 칩 줄, ivory 배경의 수업 전 브리핑.
+- **MemberAlertRow**: 아바타 40 + 이름·단계 + 주의 메모(caution-dark) + 앰버 점.
+- **Button/Primary**: primary-dark 배경, 흰 글씨 15 Bold, 높이 48 이상. 보조 버튼은 흰 배경 + sand 테두리.
+- **Quick add**: 우하단 다홍(primary) 알약 버튼 "+ 빠른 기록", 글씨는 text/ink, 탭 바 위 16px.
+- **Tab bar**: 홈, 회원, 수업, 회고. 활성은 primary-dark, 비활성은 muted.
 - 아이콘: Lucide 스타일 라인 아이콘, stroke 2, 24px.
 
 ## UX 원칙 (레퍼런스 출처)
@@ -78,7 +84,8 @@ MomFlow Pro는 산전·산후 운동 강사가 회원 관리, 수업 설계, 회
 ## 검토 체크리스트
 
 - [ ] 배경은 ivory 단색인가
-- [ ] 세이지와 코랄을 의미대로만 썼는가
+- [ ] 다홍과 앰버를 의미대로만 썼는가
+- [ ] 흰 글씨를 primary(#FC602A) 위에 올리지 않았는가
 - [ ] 텍스트 대비가 충분한가
 - [ ] 터치 영역 44px 이상인가
 - [ ] 한 화면에 주요 작업이 하나인가

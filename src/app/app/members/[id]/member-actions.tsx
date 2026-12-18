@@ -33,7 +33,7 @@ export function DeleteMemberButton({ memberId }: { memberId: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-11 items-center justify-center text-sub font-medium text-coral-dark hover:underline"
+        className="inline-flex min-h-11 items-center justify-center text-sub font-medium text-caution-dark hover:underline"
       >
         회원 기록 영구 삭제
       </button>
@@ -41,8 +41,8 @@ export function DeleteMemberButton({ memberId }: { memberId: string }) {
   }
 
   return (
-    <form action={action} className="flex flex-col gap-3 rounded-card border border-sand bg-coral-light p-4">
-      <p className="text-sub font-medium text-coral-dark">
+    <form action={action} className="flex flex-col gap-3 rounded-card border border-sand bg-caution-light p-4">
+      <p className="text-sub font-medium text-caution-dark">
         이 회원의 정보와 모든 수업·회고 기록이 지워지고 되돌릴 수 없어요. 정말 삭제할까요?
       </p>
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
@@ -51,7 +51,7 @@ export function DeleteMemberButton({ memberId }: { memberId: string }) {
         <button type="button" onClick={() => setOpen(false)} className={buttonStyles.secondary}>
           취소
         </button>
-        <button type="submit" disabled={pending} className={`${buttonStyles.secondary} border-coral-dark text-coral-dark`}>
+        <button type="submit" disabled={pending} className={`${buttonStyles.secondary} border-caution-dark text-caution-dark`}>
           {pending ? "삭제 중…" : "영구 삭제"}
         </button>
       </div>

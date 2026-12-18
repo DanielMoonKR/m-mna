@@ -25,8 +25,8 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
           <LoginFormWithParams searchParams={searchParams} />
         </Suspense>
       </div>
-      <div className="mt-8 rounded-box bg-sage-light p-4">
-        <p className="text-sub text-sage-dark">
+      <div className="mt-8 rounded-box bg-primary-light p-4">
+        <p className="text-sub text-primary-dark">
           아직 계정이 없나요? 지금은 초대받은 강사만 가입할 수 있어요.{" "}
           <Link href="/contact?type=beta" className="font-bold underline underline-offset-2">
             베타 참여 신청하기

@@ -46,7 +46,7 @@ async function NewSession({ searchParams }: { searchParams: Promise<Record<strin
 export default function NewSessionPage({ searchParams }: PageProps<"/app/sessions/new">) {
   return (
     <>
-      <p className="text-sub font-medium text-sage-dark">수업</p>
+      <p className="text-sub font-medium text-primary-dark">수업</p>
       <h1 className="text-h1 mt-1">새 수업 설계</h1>
       <p className="text-body mt-2 text-muted">회원과 날짜를 고르면 설계 화면으로 넘어가요.</p>
       <div className="mt-7">

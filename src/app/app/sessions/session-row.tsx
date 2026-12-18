@@ -9,13 +9,13 @@ export function SessionRow({ s, href }: { s: SessionListItem; href?: string }) {
   return (
     <Link
       href={href ?? `/app/sessions/${s.id}`}
-      className="block rounded-card border border-sand bg-surface p-4 hover:border-sage"
+      className="block rounded-card border border-sand bg-surface p-4 hover:border-primary"
     >
       <div className="flex items-center justify-between gap-3">
         <p className="truncate text-[16px] font-bold">{s.memberName}</p>
         {needsReflection ? <Chip tone="caution">회고 필요</Chip> : <Chip>{SESSION_STATUS_LABELS[s.status]}</Chip>}
       </div>
-      <p className="text-sub mt-1 font-medium text-sage-dark">{formatDate(s.session_date)}</p>
+      <p className="text-sub mt-1 font-medium text-primary-dark">{formatDate(s.session_date)}</p>
       {s.goal && <p className="text-sub mt-1 line-clamp-1 text-muted">목표 · {s.goal}</p>}
     </Link>
   );

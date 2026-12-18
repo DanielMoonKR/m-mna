@@ -33,7 +33,7 @@ async function EditMember({ params }: { params: Promise<{ id: string }> }) {
 export default function EditMemberPage({ params }: PageProps<"/app/members/[id]/edit">) {
   return (
     <>
-      <p className="text-sub font-medium text-sage-dark">회원 정보 수정</p>
+      <p className="text-sub font-medium text-primary-dark">회원 정보 수정</p>
       <Suspense fallback={<p className="text-body mt-2 text-muted">불러오는 중…</p>}>
         <EditMember params={params} />
       </Suspense>

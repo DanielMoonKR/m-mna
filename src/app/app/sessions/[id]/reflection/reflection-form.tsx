@@ -41,7 +41,7 @@ export function ReflectionForm({ action, defaults, cancelHref }: {
         );
       })}
       {!expanded && (
-        <button type="button" onClick={() => setExpanded(true)} className="inline-flex min-h-11 items-center self-start text-sub font-medium text-sage-dark">
+        <button type="button" onClick={() => setExpanded(true)} className="inline-flex min-h-11 items-center self-start text-sub font-medium text-primary-dark">
           + 회원 반응, 관찰, 효과적이었던 큐잉도 적기
         </button>
       )}

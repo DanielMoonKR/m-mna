@@ -49,8 +49,8 @@ async function Dashboard() {
           ["회원", memberCount.count ?? 0, false],
           ["회고 필요", needsReflection.length, needsReflection.length > 0],
         ] as const).map(([label, value, caution]) => (
-          <Card key={label} className={`text-center ${caution ? "border-coral-light bg-coral-light" : ""}`}>
-            <p className={`text-h1 ${caution ? "text-coral-dark" : ""}`}>{value}</p>
+          <Card key={label} className={`text-center ${caution ? "border-caution-light bg-caution-light" : ""}`}>
+            <p className={`text-h1 ${caution ? "text-caution-dark" : ""}`}>{value}</p>
             <p className="text-sub font-medium text-muted">{label}</p>
           </Card>
         ))}
@@ -65,7 +65,7 @@ async function Dashboard() {
       <section className="mt-7">
         <div className="flex items-center justify-between">
           <h2 className="text-section">오늘 수업</h2>
-          <Link href="/app/sessions" className="inline-flex min-h-11 items-center text-sub font-medium text-sage-dark">전체 보기</Link>
+          <Link href="/app/sessions" className="inline-flex min-h-11 items-center text-sub font-medium text-primary-dark">전체 보기</Link>
         </div>
         {today.length === 0 ? (
           <Card className="mt-3 text-center">
@@ -93,7 +93,7 @@ async function Dashboard() {
       <section className="mt-7">
         <div className="flex items-center justify-between">
           <h2 className="text-section">최근 회원</h2>
-          <Link href="/app/members" className="inline-flex min-h-11 items-center text-sub font-medium text-sage-dark">전체 보기</Link>
+          <Link href="/app/members" className="inline-flex min-h-11 items-center text-sub font-medium text-primary-dark">전체 보기</Link>
         </div>
         {recentMembers.length === 0 ? (
           <Card className="mt-3 text-center">
@@ -103,7 +103,7 @@ async function Dashboard() {
           <ul className="mt-3 flex flex-col gap-2">
             {recentMembers.map((m) => (
               <li key={m.id}>
-                <Link href={`/app/members/${m.id}`} className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-sand bg-surface px-4 hover:border-sage">
+                <Link href={`/app/members/${m.id}`} className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-sand bg-surface px-4 hover:border-primary">
                   <span className="truncate text-[16px] font-bold">{m.display_name_or_code}</span>
                   <Chip>{stageText(m)}</Chip>
                 </Link>

@@ -7,7 +7,7 @@ import type { FormState } from "../../actions";
 import { ExerciseEditor } from "../../exercise-editor";
 
 const radioCard =
-  "flex min-h-11 cursor-pointer items-center justify-center rounded-box border border-sand bg-surface px-2 text-sub peer-checked:border-sage-dark peer-checked:bg-sage-light peer-checked:font-bold peer-checked:text-sage-dark peer-focus-visible:ring-2 peer-focus-visible:ring-sage";
+  "flex min-h-11 cursor-pointer items-center justify-center rounded-box border border-sand bg-surface px-2 text-sub peer-checked:border-primary-dark peer-checked:bg-primary-light peer-checked:font-bold peer-checked:text-primary-dark peer-focus-visible:ring-2 peer-focus-visible:ring-primary";
 
 export function CompleteForm({ action, planned, suggestions, cancelHref }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -36,7 +36,7 @@ export function CompleteForm({ action, planned, suggestions, cancelHref }: {
           {planned.map((p, i) => (
             <li key={p.id} className="rounded-card border border-sand bg-surface p-4">
               <fieldset>
-                <legend className="text-[16px] font-bold"><span className="text-sage-dark">{i + 1}. </span>{p.name}</legend>
+                <legend className="text-[16px] font-bold"><span className="text-primary-dark">{i + 1}. </span>{p.name}</legend>
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {ACTUAL_STATUS_OPTIONS.map((o) => (
                     <label key={o.value} className="relative">
@@ -51,7 +51,7 @@ export function CompleteForm({ action, planned, suggestions, cancelHref }: {
                     </label>
                   ))}
                 </div>
-                {e[`status_${p.id}`] && <p className="text-caption mt-1.5 text-coral-dark" role="alert">{e[`status_${p.id}`]}</p>}
+                {e[`status_${p.id}`] && <p className="text-caption mt-1.5 text-caution-dark" role="alert">{e[`status_${p.id}`]}</p>}
               </fieldset>
             </li>
           ))}
@@ -60,7 +60,7 @@ export function CompleteForm({ action, planned, suggestions, cancelHref }: {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-section">수업 중 추가한 운동</h2>
-        {e.added && <p className="text-caption text-coral-dark" role="alert">{e.added}</p>}
+        {e.added && <p className="text-caption text-caution-dark" role="alert">{e.added}</p>}
         <ExerciseEditor name="added" initial={added} suggestions={suggestions} addLabel="+ 추가한 운동 적기" />
       </section>
 

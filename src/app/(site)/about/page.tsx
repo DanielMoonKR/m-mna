@@ -35,7 +35,7 @@ export default function AboutPage() {
         <ol className="mt-4 flex flex-col gap-2">
           {LOOP_STEPS.map((s, i) => (
             <li key={s.en} className="flex gap-3 rounded-box border border-sand bg-surface p-4">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sage-light text-sub font-bold text-sage-dark">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-light text-sub font-bold text-primary-dark">
                 {i + 1}
               </span>
               <div>
@@ -64,7 +64,7 @@ export default function AboutPage() {
       <section className="mx-auto w-full max-w-3xl px-6 py-6">
         <h2 className="text-h2">실제 사용 예시</h2>
         <Card className="mt-4">
-          <p className="text-sub font-medium text-sage-dark">산후 8주 회원 · 첫 수업</p>
+          <p className="text-sub font-medium text-primary-dark">산후 8주 회원 · 첫 수업</p>
           <ul className="mt-2 flex flex-col gap-1.5 text-body">
             <li>· 오늘 확인할 점: 호흡 패턴, 앉았다 일어날 때 불편감</li>
             <li>· 목표: 편안한 호흡과 몸통 안정감을 경험하기</li>

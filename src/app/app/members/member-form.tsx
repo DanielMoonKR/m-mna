@@ -23,7 +23,7 @@ import type { MemberFormState } from "./actions";
 const textareaStyles = `${inputStyles} min-h-24 py-3`;
 
 const radioCard =
-  "flex min-h-12 cursor-pointer items-center justify-center rounded-box border border-sand bg-surface px-3 text-body peer-checked:border-sage-dark peer-checked:bg-sage-light peer-checked:font-bold peer-checked:text-sage-dark peer-focus-visible:ring-2 peer-focus-visible:ring-sage";
+  "flex min-h-12 cursor-pointer items-center justify-center rounded-box border border-sand bg-surface px-3 text-body peer-checked:border-primary-dark peer-checked:bg-primary-light peer-checked:font-bold peer-checked:text-primary-dark peer-focus-visible:ring-2 peer-focus-visible:ring-primary";
 
 function RadioGroup({ name, legend, options, value, onChange, defaultValue, error, columns = 3 }: {
   name: string;
@@ -54,7 +54,7 @@ function RadioGroup({ name, legend, options, value, onChange, defaultValue, erro
           </label>
         ))}
       </div>
-      {error && <p className="text-caption text-coral-dark" role="alert">{error}</p>}
+      {error && <p className="text-caption text-caution-dark" role="alert">{error}</p>}
     </fieldset>
   );
 }
@@ -77,7 +77,7 @@ function ConsentBlock({ prefix, label, defaults, errors }: {
           {label}
         </Checkbox>
         {e[`${prefix}Consent`] && (
-          <p className="text-caption text-coral-dark" role="alert">{e[`${prefix}Consent`]}</p>
+          <p className="text-caption text-caution-dark" role="alert">{e[`${prefix}Consent`]}</p>
         )}
       </div>
       <Field label="동의받은 날짜" htmlFor={`${prefix}ConsentDate`} error={e[`${prefix}ConsentDate`]}>
@@ -163,7 +163,7 @@ export function MemberForm({ action, defaults, submitLabel, cancelHref }: {
 
       <section className="flex flex-col gap-5">
         <h2 className="text-section">상태 메모</h2>
-        <p className="rounded-box bg-coral-light px-4 py-3 text-sub text-coral-dark">{MEMO_SENSITIVE_INFO_NOTICE}</p>
+        <p className="rounded-box bg-caution-light px-4 py-3 text-sub text-caution-dark">{MEMO_SENSITIVE_INFO_NOTICE}</p>
         <Field label="회원이 말한 불편감·컨디션" htmlFor="memberNotes" optional hint="회원이 직접 표현한 말 그대로" error={e.memberNotes}>
           <textarea id="memberNotes" name="memberNotes" maxLength={TEXT_MAX} defaultValue={v.memberNotes} className={textareaStyles} />
         </Field>

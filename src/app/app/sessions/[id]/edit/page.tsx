@@ -57,7 +57,7 @@ async function EditPlan({ params, searchParams }: {
 export default function EditPlanPage({ params, searchParams }: PageProps<"/app/sessions/[id]/edit">) {
   return (
     <>
-      <p className="text-sub font-medium text-sage-dark">수업 설계</p>
+      <p className="text-sub font-medium text-primary-dark">수업 설계</p>
       <h1 className="text-h1 mt-1 mb-5">오늘 수업 준비</h1>
       <Suspense fallback={<p className="text-body text-muted">불러오는 중…</p>}>
         <EditPlan params={params} searchParams={searchParams} />

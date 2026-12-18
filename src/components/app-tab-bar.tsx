@@ -27,7 +27,7 @@ export function TabBarView({ pathname = "" }: { pathname?: string }) {
               <Link
                 href={t.href}
                 aria-current={active ? "page" : undefined}
-                className={`-mb-px flex min-h-12 items-center justify-center border-b-2 text-[15px] font-bold ${active ? "border-sage-dark text-sage-dark" : "border-transparent text-muted hover:text-ink"}`}
+                className={`-mb-px flex min-h-12 items-center justify-center border-b-2 text-[15px] font-bold ${active ? "border-primary-dark text-primary-dark" : "border-transparent text-muted hover:text-ink"}`}
               >
                 {t.label}
               </Link>

@@ -10,7 +10,7 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
     <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col">
       <header className="flex h-16 items-center justify-between px-6">
         <Link href="/app" className="flex items-baseline gap-2">
-          <span className="text-section text-sage-dark">MomFlow Pro</span>
+          <span className="text-section text-primary-dark">MomFlow Pro</span>
         </Link>
         <form action={signOut}>
           <button type="submit" className="inline-flex min-h-11 items-center px-2 text-sub font-medium text-muted hover:text-ink">

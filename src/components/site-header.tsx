@@ -13,7 +13,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-20 border-b border-sand bg-ivory">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
         <Link href="/" className="flex items-baseline gap-2" onClick={() => setOpen(false)}>
-          <span className="text-section text-sage-dark">mômna</span>
+          <span className="text-section text-primary-dark">mômna</span>
           <span className="text-sub font-medium text-muted">MomFlow Pro</span>
         </Link>
 
@@ -22,7 +22,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className={`text-sub font-medium ${pathname === item.href ? "text-sage-dark" : "text-muted hover:text-ink"}`}
+              className={`text-sub font-medium ${pathname === item.href ? "text-primary-dark" : "text-muted hover:text-ink"}`}
             >
               {item.label}
             </Link>
@@ -57,14 +57,14 @@ export function SiteHeader() {
                 <Link
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className={`flex min-h-12 items-center text-body ${pathname === item.href ? "font-bold text-sage-dark" : "text-ink"}`}
+                  className={`flex min-h-12 items-center text-body ${pathname === item.href ? "font-bold text-primary-dark" : "text-ink"}`}
                 >
                   {item.label}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/login" onClick={() => setOpen(false)} className="flex min-h-12 items-center text-body font-bold text-sage-dark">
+              <Link href="/login" onClick={() => setOpen(false)} className="flex min-h-12 items-center text-body font-bold text-primary-dark">
                 강사 로그인
               </Link>
             </li>

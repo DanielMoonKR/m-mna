@@ -3,17 +3,18 @@
 /*
  * MomFlow Pro 디자인 토큰
  * 기준: design-system/DESIGN_SYSTEM.md (Figma 변수 컬렉션 "MomFlow Color")
- * 세이지 = 정상·완료·기본 행동, 코랄 = 주의·위험 신호·빠른 기록. 섞어 쓰지 않는다.
+ * 키 컬러는 다홍(primary). 다홍 = 브랜드·기본 행동·정상·완료, 앰버(caution) = 주의·위험 신호.
+ * 두 색을 섞어 쓰지 않는다. 다홍 위 흰 글씨는 primary-dark 배경에서만(대비 AA).
  */
 :root {
   --bg-ivory: #faf6ee;
   --surface-white: #ffffff;
-  --brand-sage: #7f9c7b;
-  --brand-sage-dark: #566f53;
-  --brand-sage-light: #e3ebdf;
-  --accent-coral: #ee8a72;
-  --accent-coral-light: #fce3db;
-  --accent-coral-dark: #b4513a;
+  --brand-primary: #fc602a;
+  --brand-primary-dark: #c23a10;
+  --brand-primary-light: #ffede4;
+  --accent-caution: #f2a93b;
+  --accent-caution-light: #fdf0d2;
+  --accent-caution-dark: #8a5300;
   --text-ink: #2e2d29;
   --text-muted: #7c776c;
   --line-sand: #e7e0d2;
@@ -23,15 +24,15 @@
 }
 
 @theme inline {
-  /* 색상: bg-ivory, text-ink, bg-sage-dark, text-coral-dark ... 형태로 사용 */
+  /* 색상: bg-ivory, text-ink, bg-primary-dark, text-caution-dark ... 형태로 사용 */
   --color-ivory: var(--bg-ivory);
   --color-surface: var(--surface-white);
-  --color-sage: var(--brand-sage);
-  --color-sage-dark: var(--brand-sage-dark);
-  --color-sage-light: var(--brand-sage-light);
-  --color-coral: var(--accent-coral);
-  --color-coral-light: var(--accent-coral-light);
-  --color-coral-dark: var(--accent-coral-dark);
+  --color-primary: var(--brand-primary);
+  --color-primary-dark: var(--brand-primary-dark);
+  --color-primary-light: var(--brand-primary-light);
+  --color-caution: var(--accent-caution);
+  --color-caution-light: var(--accent-caution-light);
+  --color-caution-dark: var(--accent-caution-dark);
   --color-ink: var(--text-ink);
   --color-muted: var(--text-muted);
   --color-sand: var(--line-sand);

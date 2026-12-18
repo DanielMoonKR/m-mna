@@ -46,7 +46,7 @@ export function PlanForm({ action, defaults, exercises, suggestions, cancelHref 
         <section key={section.id} className="flex flex-col gap-4">
           <h2 className="text-section">{section.title}</h2>
           {section.id === "state" && (
-            <p className="rounded-box bg-coral-light px-4 py-3 text-sub text-coral-dark">{MEMO_SENSITIVE_INFO_NOTICE}</p>
+            <p className="rounded-box bg-caution-light px-4 py-3 text-sub text-caution-dark">{MEMO_SENSITIVE_INFO_NOTICE}</p>
           )}
           {PLAN_FIELDS.filter((f) => f.section === section.id).map((f) => (
             <Field key={f.key} label={f.label} htmlFor={f.key} optional error={e[f.key]}>
@@ -59,7 +59,7 @@ export function PlanForm({ action, defaults, exercises, suggestions, cancelHref 
       <section className="flex flex-col gap-4">
         <h2 className="text-section">4. 운동 구성</h2>
         <p className="text-sub text-muted">이 운동을 지금 선택한 이유를 기록해보세요. 순서는 화살표로 바꿀 수 있어요.</p>
-        {e.exercises && <p className="text-caption text-coral-dark" role="alert">{e.exercises}</p>}
+        {e.exercises && <p className="text-caption text-caution-dark" role="alert">{e.exercises}</p>}
         <ExerciseEditor
           name="exercises"
           initial={parseDrafts(state.values?.exercises, exercises)}
