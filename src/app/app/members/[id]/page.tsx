@@ -7,6 +7,8 @@ import { requireActiveExpert } from "@/lib/auth";
 import { formatDate, stageText } from "@/lib/members";
 import { getMember } from "@/lib/members-server";
 import { CONSENT_METHOD_LABELS, MEMBER_RETENTION_NOTICE } from "@/lib/privacy";
+import { SESSION_STATUS_LABELS, type SessionStatus } from "@/lib/sessions";
+import { getLatestReflection } from "@/lib/sessions-server";
 import { createClient } from "@/lib/supabase/server";
 import { DeleteMemberButton, MemberStatusButton } from "./member-actions";
 
@@ -17,13 +19,9 @@ const SAVED_MESSAGES: Record<string, string> = {
   updated: "변경 내용을 저장했어요.",
   deactivated: "회원을 비활성으로 바꿨어요. 기본 목록에서 숨겨지고, 기록은 그대로 남아 있어요.",
   reactivated: "회원을 다시 활성으로 바꿨어요.",
+  session_deleted: "수업 기록을 삭제했어요.",
 };
 
-const SESSION_STATUS_LABELS: Record<string, string> = {
-  draft: "작성 중",
-  scheduled: "예정",
-  completed: "완료",
-};
 
 function InfoBlock({ title, children, empty = "아직 적지 않았어요." }: { title: string; children?: ReactNode; empty?: string }) {
   return (
@@ -52,12 +50,13 @@ async function MemberDetail({ params, searchParams }: {
   const supabase = await createClient();
   const { data: sessions, error: sessionsError } = await supabase
     .from("sessions")
-    .select("id, session_date, status")
+    .select("id, session_date, status, goal, reflections(id)")
     .eq("member_id", member.id)
     .order("session_date", { ascending: false })
     .limit(50);
 
   const inactive = member.status === "inactive";
+  const latest = await getLatestReflection(member.id);
 
   return (
     <>
@@ -78,11 +77,12 @@ async function MemberDetail({ params, searchParams }: {
 
       <div className="mt-5 grid grid-cols-2 gap-2">
         <ButtonLink href={`/app/members/${member.id}/edit`} variant="secondary">정보 수정</ButtonLink>
-        <button type="button" disabled className="inline-flex min-h-12 items-center justify-center rounded-button bg-sage-dark px-5 text-[15px] font-bold text-white opacity-60" aria-describedby="session-soon">
-          새 수업 설계
-        </button>
+        {inactive ? (
+          <ButtonLink href={`/app/members/${member.id}#member-status`} variant="secondary">활성으로 바꾸기</ButtonLink>
+        ) : (
+          <ButtonLink href={`/app/sessions/new?member=${member.id}`}>새 수업 설계</ButtonLink>
+        )}
       </div>
-      <p id="session-soon" className="text-caption mt-1.5 text-muted">수업 설계는 다음 업데이트에서 열려요.</p>
 
       <section className="mt-7">
         <h2 className="text-section">프로필</h2>
@@ -100,6 +100,18 @@ async function MemberDetail({ params, searchParams }: {
         </Card>
       </section>
 
+      {latest && (
+        <section className="mt-7">
+          <h2 className="text-section">최근 회고</h2>
+          <Card className="mt-3 flex flex-col gap-4">
+            <p className="text-caption font-medium text-sage-dark">{formatDate(latest.session_date)} 수업</p>
+            <InfoBlock title="다음 수업에서 확인할 것" empty="적지 않았어요.">{latest.check_next_time}</InfoBlock>
+            <InfoBlock title="유지할 것" empty="적지 않았어요.">{latest.keep_next_time}</InfoBlock>
+            <InfoBlock title="조정할 것" empty="적지 않았어요.">{latest.change_next_time}</InfoBlock>
+          </Card>
+        </section>
+      )}
+
       <section className="mt-7">
         <h2 className="text-section">수업·회고 기록</h2>
         {sessionsError ? (
@@ -108,14 +120,27 @@ async function MemberDetail({ params, searchParams }: {
           <Card className="mt-3"><p className="text-body text-muted">아직 수업 기록이 없어요.</p></Card>
         ) : (
           <ol className="mt-3 flex flex-col gap-2">
-            {sessions.map((s) => (
-              <li key={s.id}>
-                <Card className="flex items-center justify-between">
-                  <span className="text-body">{formatDate(s.session_date)}</span>
-                  <span className="text-sub font-medium text-muted">{SESSION_STATUS_LABELS[s.status] ?? s.status}</span>
-                </Card>
-              </li>
-            ))}
+            {sessions.map((s) => {
+              const hasReflection = Array.isArray(s.reflections) ? s.reflections.length > 0 : Boolean(s.reflections);
+              const needsReflection = s.status === "completed" && !hasReflection;
+              return (
+                <li key={s.id}>
+                  <Link href={`/app/sessions/${s.id}`} className="block rounded-card border border-sand bg-surface p-4 hover:border-sage">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-body font-bold">{formatDate(s.session_date)}</span>
+                      {needsReflection ? (
+                        <Chip tone="caution">회고 필요</Chip>
+                      ) : (
+                        <span className="text-sub font-medium text-muted">
+                          {SESSION_STATUS_LABELS[s.status as SessionStatus] ?? s.status}{hasReflection ? " · 회고" : ""}
+                        </span>
+                      )}
+                    </div>
+                    {s.goal && <p className="text-sub mt-1 line-clamp-1 text-muted">목표 · {s.goal}</p>}
+                  </Link>
+                </li>
+              );
+            })}
           </ol>
         )}
       </section>
@@ -135,7 +160,7 @@ async function MemberDetail({ params, searchParams }: {
         <p className="text-caption mt-2 text-muted">{MEMBER_RETENTION_NOTICE}</p>
       </section>
 
-      <section className="mt-7 flex flex-col gap-3" aria-label="회원 관리">
+      <section id="member-status" className="mt-7 flex flex-col gap-3" aria-label="회원 관리">
         <MemberStatusButton memberId={member.id} inactive={inactive} />
         <DeleteMemberButton memberId={member.id} />
       </section>

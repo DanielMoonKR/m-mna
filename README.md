@@ -1,7 +1,7 @@
 # MomFlow Pro (mômna)
 
 산전·산후 운동 전문가를 위한 회원 관리 · 수업 설계 · 회고 웹앱입니다.
-기준 문서는 PRD(`docs/PRD.md`)이며, 지금은 **Sprint 2(회원 관리)** 단계입니다.
+기준 문서는 PRD(`docs/PRD.md`)이며, 지금은 **Sprint 3(수업 설계·완료·회고)** 단계입니다.
 
 ## 기술 구성
 
@@ -20,7 +20,7 @@ src/app/                 화면과 API
   (site)/                공개 홈페이지: 홈, 소개, 교육, FAQ, 문의, 약관·처리방침(준비 중)
   (auth)/                로그인, 비밀번호 재설정, 비밀번호 정하기(초대 수락)
   auth/confirm/          초대·재설정 메일 링크가 도착하는 주소
-  app/                   강사 앱 (로그인 필요): 홈, 온보딩 프로필, 회원(members) 목록·등록·상세·수정
+  app/                   강사 앱 (로그인 필요): 홈, 온보딩 프로필, 회원(members), 수업(sessions) 설계·완료·회고
 src/proxy.ts             로그인 세션 갱신, 비로그인 /app 접근 차단
 src/lib/site.ts          메뉴, 선택지, 검색 노출 여부(SITE_INDEXABLE)
 src/lib/content.ts       홈페이지 문구 (임시 문구)

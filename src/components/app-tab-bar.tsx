@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// 강사 앱 하단 탭. 수업·회고 탭은 Sprint 3에서 추가한다.
+// 강사 앱 하단 탭. 회고는 수업 탭의 '회고 필요'에서 연다.
 const TABS = [
   { href: "/app", label: "홈", match: (p: string) => p === "/app" },
   { href: "/app/members", label: "회원", match: (p: string) => p.startsWith("/app/members") },
+  { href: "/app/sessions", label: "수업", match: (p: string) => p.startsWith("/app/sessions") },
 ] as const;
 
 export function AppTabBar() {

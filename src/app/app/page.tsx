@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ButtonLink, Card, Chip, FormMessage } from "@/components/ui";
 import { requireExpert } from "@/lib/auth";
-import { stageText, todayInKorea, type Member } from "@/lib/members";
+import { stageText, type Member } from "@/lib/members";
+import { getSessionOverview } from "@/lib/session-list";
+import { SessionRow } from "./sessions/session-row";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "홈 | MomFlow Pro" };
@@ -21,9 +23,9 @@ async function Dashboard() {
   if (!expert.onboarded) redirect("/app/onboarding");
 
   const supabase = await createClient();
-  const [memberCount, todaySessions, recent] = await Promise.all([
+  const [memberCount, overview, recent] = await Promise.all([
     supabase.from("members").select("id", { count: "exact", head: true }).eq("status", "active"),
-    supabase.from("sessions").select("id", { count: "exact", head: true }).eq("session_date", todayInKorea()),
+    getSessionOverview(),
     supabase
       .from("members")
       .select("id, display_name_or_code, stage, pregnancy_week, postpartum_month")
@@ -32,7 +34,9 @@ async function Dashboard() {
       .limit(3),
   ]);
   const recentMembers = (recent.data ?? []) as Pick<Member, "id" | "display_name_or_code" | "stage" | "pregnancy_week" | "postpartum_month">[];
-  const loadFailed = Boolean(memberCount.error || todaySessions.error || recent.error);
+  const loadFailed = Boolean(memberCount.error || overview.error || recent.error);
+  const today = overview.error ? [] : overview.today;
+  const needsReflection = overview.error ? [] : overview.needsReflection;
 
   return (
     <>
@@ -40,13 +44,13 @@ async function Dashboard() {
       <h1 className="text-h1 mt-1">{expert.displayName}님, 반가워요</h1>
 
       <section className="mt-7 grid grid-cols-3 gap-2" aria-label="요약">
-        {[
-          ["오늘 수업", String(todaySessions.count ?? 0)],
-          ["회원", String(memberCount.count ?? 0)],
-          ["회고 필요", "0"],
-        ].map(([label, value]) => (
-          <Card key={label} className="text-center">
-            <p className="text-h1">{value}</p>
+        {([
+          ["오늘 수업", today.length, false],
+          ["회원", memberCount.count ?? 0, false],
+          ["회고 필요", needsReflection.length, needsReflection.length > 0],
+        ] as const).map(([label, value, caution]) => (
+          <Card key={label} className={`text-center ${caution ? "border-coral-light bg-coral-light" : ""}`}>
+            <p className={`text-h1 ${caution ? "text-coral-dark" : ""}`}>{value}</p>
             <p className="text-sub font-medium text-muted">{label}</p>
           </Card>
         ))}
@@ -56,6 +60,34 @@ async function Dashboard() {
         <div className="mt-4">
           <FormMessage tone="error">일부 정보를 불러오지 못했어요. 새로고침해 주세요.</FormMessage>
         </div>
+      )}
+
+      <section className="mt-7">
+        <div className="flex items-center justify-between">
+          <h2 className="text-section">오늘 수업</h2>
+          <Link href="/app/sessions" className="inline-flex min-h-11 items-center text-sub font-medium text-sage-dark">전체 보기</Link>
+        </div>
+        {today.length === 0 ? (
+          <Card className="mt-3 text-center">
+            <p className="text-body text-muted">오늘 예정된 수업이 없어요.</p>
+          </Card>
+        ) : (
+          <ul className="mt-3 flex flex-col gap-2">
+            {today.map((s) => <li key={s.id}><SessionRow s={s} /></li>)}
+          </ul>
+        )}
+        <ButtonLink href="/app/sessions/new" className="mt-3 w-full">+ 새 수업 설계</ButtonLink>
+      </section>
+
+      {needsReflection.length > 0 && (
+        <section className="mt-7">
+          <h2 className="text-section">회고 필요</h2>
+          <ul className="mt-3 flex flex-col gap-2">
+            {needsReflection.slice(0, 3).map((s) => (
+              <li key={s.id}><SessionRow s={s} href={`/app/sessions/${s.id}/reflection`} /></li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <section className="mt-7">
@@ -79,19 +111,9 @@ async function Dashboard() {
             ))}
           </ul>
         )}
-        <ButtonLink href="/app/members/new" className="mt-3 w-full">+ 회원 추가</ButtonLink>
+        <ButtonLink href="/app/members/new" variant="secondary" className="mt-3 w-full">+ 회원 추가</ButtonLink>
       </section>
 
-      <section className="mt-7">
-        <h2 className="text-section">다음 업데이트에서 열려요</h2>
-        <Card className="mt-3">
-          <div className="flex flex-wrap gap-2">
-            <Chip>수업 설계</Chip>
-            <Chip>회고</Chip>
-            <Chip>교육</Chip>
-          </div>
-        </Card>
-      </section>
     </>
   );
 }
