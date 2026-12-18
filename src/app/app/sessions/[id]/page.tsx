@@ -156,6 +156,11 @@ async function SessionDetail({ params, searchParams }: {
       )}
 
       <section className="mt-7 flex flex-col gap-3" aria-label="수업 관리">
+        {exercises.length > 0 && (
+          <ButtonLink href={`/app/programs/new?fromSession=${session.id}`} variant="secondary">
+            이 수업 구성을 프로그램으로 저장
+          </ButtonLink>
+        )}
         <DeleteSessionButton sessionId={session.id} />
       </section>
       <Link href={`/app/members/${member.id}`} className="text-sub mt-4 inline-flex min-h-11 items-center font-medium text-primary-dark">

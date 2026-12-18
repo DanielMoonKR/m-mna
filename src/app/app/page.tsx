@@ -44,6 +44,11 @@ async function Dashboard() {
     <>
       <p className="text-sub font-medium text-muted">{expert.discipline} · 경력 {expert.experienceBand}</p>
       <h1 className="text-h1 mt-1">{expert.displayName}님, 반가워요</h1>
+      {expert.role === "admin" && (
+        <Link href="/admin" className="text-sub mt-2 inline-flex min-h-11 items-center font-medium text-primary-dark">
+          관리자 화면 열기 →
+        </Link>
+      )}
 
       <section className="mt-7 grid grid-cols-3 gap-2" aria-label="요약">
         {([
