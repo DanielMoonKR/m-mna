@@ -62,7 +62,7 @@ async function MemberDetail({ params, searchParams }: {
     <>
       <div className="flex flex-wrap items-center gap-2">
         <Chip>{stageText(member)}</Chip>
-        {inactive && <span className="inline-flex rounded-full border border-sand px-3 py-1 text-sub font-medium text-muted">비활성</span>}
+        {inactive && <span className="inline-flex shrink-0 whitespace-nowrap rounded-full border border-sand px-3 py-1 text-sub font-medium text-muted">비활성</span>}
       </div>
       <h1 className="text-h1 mt-2 break-words">{member.display_name_or_code}</h1>
 

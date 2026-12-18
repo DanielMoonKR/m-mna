@@ -28,7 +28,7 @@ export function Chip({ tone = "stage", children }: { tone?: "stage" | "caution";
   const cls =
     tone === "stage" ? "bg-primary-light text-primary-dark" : "bg-caution-light text-caution-dark";
   return (
-    <span className={`inline-flex rounded-full px-3 py-1 text-sub font-medium ${cls}`}>
+    <span className={`inline-flex shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-sub font-medium ${cls}`}>
       {children}
     </span>
   );
