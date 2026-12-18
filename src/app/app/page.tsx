@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Card, Chip, FormMessage } from "@/components/ui";
+import Link from "next/link";
+import { ButtonLink, Card, Chip, FormMessage } from "@/components/ui";
 import { requireExpert } from "@/lib/auth";
+import { stageText, todayInKorea, type Member } from "@/lib/members";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "홈 | MomFlow Pro" };
 
@@ -17,6 +20,20 @@ async function Dashboard() {
   }
   if (!expert.onboarded) redirect("/app/onboarding");
 
+  const supabase = await createClient();
+  const [memberCount, todaySessions, recent] = await Promise.all([
+    supabase.from("members").select("id", { count: "exact", head: true }).eq("status", "active"),
+    supabase.from("sessions").select("id", { count: "exact", head: true }).eq("session_date", todayInKorea()),
+    supabase
+      .from("members")
+      .select("id, display_name_or_code, stage, pregnancy_week, postpartum_month")
+      .eq("status", "active")
+      .order("updated_at", { ascending: false })
+      .limit(3),
+  ]);
+  const recentMembers = (recent.data ?? []) as Pick<Member, "id" | "display_name_or_code" | "stage" | "pregnancy_week" | "postpartum_month">[];
+  const loadFailed = Boolean(memberCount.error || todaySessions.error || recent.error);
+
   return (
     <>
       <p className="text-sub font-medium text-muted">{expert.discipline} · 경력 {expert.experienceBand}</p>
@@ -24,8 +41,8 @@ async function Dashboard() {
 
       <section className="mt-7 grid grid-cols-3 gap-2" aria-label="요약">
         {[
-          ["오늘 수업", "0"],
-          ["회원", "0"],
+          ["오늘 수업", String(todaySessions.count ?? 0)],
+          ["회원", String(memberCount.count ?? 0)],
           ["회고 필요", "0"],
         ].map(([label, value]) => (
           <Card key={label} className="text-center">
@@ -35,18 +52,44 @@ async function Dashboard() {
         ))}
       </section>
 
+      {loadFailed && (
+        <div className="mt-4">
+          <FormMessage tone="error">일부 정보를 불러오지 못했어요. 새로고침해 주세요.</FormMessage>
+        </div>
+      )}
+
+      <section className="mt-7">
+        <div className="flex items-center justify-between">
+          <h2 className="text-section">최근 회원</h2>
+          <Link href="/app/members" className="inline-flex min-h-11 items-center text-sub font-medium text-sage-dark">전체 보기</Link>
+        </div>
+        {recentMembers.length === 0 ? (
+          <Card className="mt-3 text-center">
+            <p className="text-body text-muted">첫 회원을 등록하고 수업 준비를 시작해 보세요.</p>
+          </Card>
+        ) : (
+          <ul className="mt-3 flex flex-col gap-2">
+            {recentMembers.map((m) => (
+              <li key={m.id}>
+                <Link href={`/app/members/${m.id}`} className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-sand bg-surface px-4 hover:border-sage">
+                  <span className="truncate text-[16px] font-bold">{m.display_name_or_code}</span>
+                  <Chip>{stageText(m)}</Chip>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <ButtonLink href="/app/members/new" className="mt-3 w-full">+ 회원 추가</ButtonLink>
+      </section>
+
       <section className="mt-7">
         <h2 className="text-section">다음 업데이트에서 열려요</h2>
         <Card className="mt-3">
           <div className="flex flex-wrap gap-2">
-            <Chip>회원 관리</Chip>
             <Chip>수업 설계</Chip>
             <Chip>회고</Chip>
             <Chip>교육</Chip>
           </div>
-          <p className="text-sub mt-3 text-muted">
-            지금은 가입과 로그인까지 준비됐어요. 회원 등록 기능이 곧 추가돼요.
-          </p>
         </Card>
       </section>
     </>
