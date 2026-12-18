@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: 변형은 시간 기준 data-theme을 따른다(시스템 설정이 아니라). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
  * MomFlow Pro 디자인 토큰
  * 기준: design-system/DESIGN_SYSTEM.md (Figma 변수 컬렉션 "MomFlow Color")
@@ -21,6 +24,29 @@
   --radius-card: 18px;
   --radius-button: 14px;
   --radius-box: 12px;
+  color-scheme: light;
+}
+
+/*
+ * 다크 모드: 같은 토큰 이름에 어두운 값만 바꿔 넣는다. 화면 코드는 그대로 둔다.
+ * <html data-theme="dark">일 때 적용. 밤 9시~아침 7시(기기 시간)에 자동으로 켜진다
+ * (src/lib/theme.ts, 루트 레이아웃의 인라인 스크립트).
+ * 대비: ink 15:1, muted 6.4:1(ivory), primary-dark 텍스트 6.5:1(surface), 5.9:1(primary-light),
+ * caution-dark 텍스트 8.3:1(caution-light). primary 배경 + 흰 글씨는 라이트와 같다.
+ */
+:root[data-theme="dark"] {
+  --bg-ivory: #1c1a17;
+  --surface-white: #26231f;
+  --brand-primary: #fc602a;
+  --brand-primary-dark: #ff8a5c;
+  --brand-primary-light: #3d2419;
+  --accent-caution: #f2a93b;
+  --accent-caution-light: #3a2c14;
+  --accent-caution-dark: #f5c26b;
+  --text-ink: #f1ece3;
+  --text-muted: #a8a196;
+  --line-sand: #3a352e;
+  color-scheme: dark;
 }
 
 @theme inline {
