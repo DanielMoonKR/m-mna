@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { SITE_INDEXABLE } from "@/lib/site";
 import { AuthHashRedirect } from "@/components/auth-hash-redirect";
+import { ThemeAutoSwitch } from "@/components/theme-auto-switch";
+import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
 
 // Pretendard (SIL Open Font License 1.1). 대체 글꼴은 globals.css의 --font-sans 참고.
 const pretendard = localFont({
@@ -20,14 +22,23 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAF6EE",
+  themeColor: THEME_COLORS.light,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className={`${pretendard.variable} h-full antialiased`}>
+    <html
+      lang="ko"
+      className={`${pretendard.variable} h-full antialiased`}
+      // 인라인 스크립트가 시간에 따라 data-theme을 먼저 바꾸므로 경고를 끈다.
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <AuthHashRedirect />
+        <ThemeAutoSwitch />
         {children}
       </body>
     </html>

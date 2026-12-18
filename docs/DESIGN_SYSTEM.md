@@ -46,6 +46,26 @@ MomFlow Pro는 산전·산후 운동 강사가 회원 관리, 수업 설계, 회
 }
 ```
 
+## 다크 모드 (2026-12-18 추가)
+
+- 같은 토큰 이름에 어두운 값만 바꿔 넣는다. 화면 코드는 그대로 `bg-ivory`, `text-ink` 등 토큰 클래스를 쓴다. 다크 전용 HEX를 화면에 직접 쓰지 않는다.
+- 적용 조건: 기기 시간 기준 **밤 9시~아침 7시**에 자동으로 다크(`<html data-theme="dark">`). 화면을 켜 둔 채 시간이 넘어가도 1분 안에 바뀐다. 규칙은 `src/lib/theme.ts`.
+- Tailwind `dark:` 변형도 이 시간 규칙을 따른다(시스템 다크 설정이 아님). 필요할 때만 쓴다.
+
+| 토큰 | 라이트 | 다크 | 비고 |
+|---|---|---|---|
+| bg/ivory | #FAF6EE | #1C1A17 | 따뜻한 검정 |
+| surface/white | #FFFFFF | #26231F | 카드·입력칸 |
+| brand/primary | #FC602A | #FC602A | 버튼 배경(흰 글씨) 그대로 |
+| brand/primary-dark | #CC3400 | #FF8A5C | 강조 텍스트·링크·활성 탭. surface 대비 6.5:1 |
+| brand/primary-light | #FFEDE4 | #3D2419 | 칩 배경. primary-dark 글씨 5.9:1 |
+| accent/caution | #F2A93B | #F2A93B | |
+| accent/caution-light | #FDF0D2 | #3A2C14 | |
+| accent/caution-dark | #8A5300 | #F5C26B | 주의 텍스트. caution-light 대비 8.3:1 |
+| text/ink | #2E2D29 | #F1ECE3 | |
+| text/muted | #7C776C | #A8A196 | ivory 대비 6.4:1 |
+| line/sand | #E7E0D2 | #3A352E | |
+
 ## 타이포그래피
 
 - 코드: Pretendard (대체 Noto Sans KR). Figma: Noto Sans KR.
