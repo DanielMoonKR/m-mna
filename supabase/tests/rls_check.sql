@@ -148,6 +148,80 @@ begin
   end;
 end $$;
 
+-- ---------------- Sprint 2: 회원 관리 ----------------
+-- 6-1) (강사 B) 검색이나 상태 변경으로도 A의 회원에 닿지 않는다
+do $$
+declare n int;
+begin
+  if (select count(*) from public.members where display_name_or_code ilike '%A-%') <> 0 then
+    raise exception '실패: B의 검색에 A의 회원이 나옴';
+  end if;
+  update public.members set status = 'inactive' where id = '00000000-0000-4000-8000-0000000000a1';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception '실패: B가 A의 회원을 비활성화함'; end if;
+end $$;
+
+-- 강사 A로 다시 로그인
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+
+-- 6-2) (강사 A) 비활성화해도 기록은 남고 다시 활성화할 수 있다 (QA-12)
+do $$
+begin
+  update public.members set status = 'inactive' where id = '00000000-0000-4000-8000-0000000000a1';
+  if (select status from public.members where id = '00000000-0000-4000-8000-0000000000a1') <> 'inactive' then
+    raise exception '실패: 회원 비활성화';
+  end if;
+  if (select count(*) from public.members where status = 'active') <> 0 then
+    raise exception '실패: 비활성 회원이 활성 목록에 나옴';
+  end if;
+  if (select count(*) from public.sessions where member_id = '00000000-0000-4000-8000-0000000000a1') <> 1 then
+    raise exception '실패: 비활성화 후 수업 기록이 사라짐';
+  end if;
+  update public.members set status = 'active' where id = '00000000-0000-4000-8000-0000000000a1';
+end $$;
+
+-- 6-3) (강사 A) 회원의 주인을 바꿀 수 없다
+do $$
+begin
+  begin
+    update public.members set owner_expert_id = '00000000-0000-4000-8000-00000000000b'
+    where id = '00000000-0000-4000-8000-0000000000a1';
+    raise exception '실패: 회원 주인을 다른 강사로 바꿈';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- 6-4) (강사 A) 본인 회원을 영구 삭제하면 수업도 함께 지워진다
+do $$
+begin
+  insert into public.members (id, display_name_or_code, stage,
+    general_consent_given, general_consent_date, general_consent_method,
+    health_consent_given, health_consent_date, health_consent_method)
+  values ('00000000-0000-4000-8000-0000000000a3', 'A-010', 'other', true, current_date, 'paper', true, current_date, 'electronic');
+  insert into public.sessions (id, member_id, session_date)
+  values ('00000000-0000-4000-8000-0000000000a4', '00000000-0000-4000-8000-0000000000a3', current_date);
+  delete from public.members where id = '00000000-0000-4000-8000-0000000000a3';
+  if exists (select 1 from public.sessions where id = '00000000-0000-4000-8000-0000000000a4') then
+    raise exception '실패: 회원 삭제 후 수업이 남음';
+  end if;
+end $$;
+
+-- 6-5) (강사 A) 감사 기록은 본인 이름으로만 남길 수 있고, 강사는 감사 기록을 볼 수 없다
+do $$
+begin
+  insert into public.audit_events (action, entity_type, entity_id)
+  values ('member_created', 'members', '00000000-0000-4000-8000-0000000000a1');
+  begin
+    insert into public.audit_events (actor_id, action, entity_type)
+    values ('00000000-0000-4000-8000-00000000000b', 'member_created', 'members');
+    raise exception '실패: 다른 강사 이름으로 감사 기록을 남김';
+  exception when insufficient_privilege then null;
+  end;
+  if (select count(*) from public.audit_events) <> 0 then
+    raise exception '실패: 강사가 감사 기록을 봄';
+  end if;
+end $$;
+
 -- ---------------- 로그인하지 않은 방문자 ----------------
 reset role;
 set local role anon;

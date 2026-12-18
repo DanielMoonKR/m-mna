@@ -47,3 +47,14 @@ export async function requireExpert(nextPath = "/app"): Promise<CurrentExpert> {
   if (!expert) redirect(`/login?next=${encodeURIComponent(nextPath)}`);
   return expert;
 }
+
+/**
+ * 회원·수업 화면용: 로그인 + 활성 계정 + 온보딩 완료를 확인한다.
+ * 비활성 계정은 앱 홈(안내 문구)으로, 온보딩 전이면 프로필 설정으로 보낸다.
+ */
+export async function requireActiveExpert(nextPath = "/app"): Promise<CurrentExpert> {
+  const expert = await requireExpert(nextPath);
+  if (expert.status !== "active") redirect("/app");
+  if (!expert.onboarded) redirect("/app/onboarding");
+  return expert;
+}

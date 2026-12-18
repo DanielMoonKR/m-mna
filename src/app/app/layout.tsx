@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { signOut } from "@/app/(auth)/actions";
+import { Suspense } from "react";
+import { AppTabBar, TabBarView } from "@/components/app-tab-bar";
 import { HEALTH_DISCLAIMER } from "@/components/ui";
 
 // 강사 앱 공통 틀. 로그인 확인은 각 화면(requireExpert)과 proxy, DB RLS에서 한다.
@@ -18,6 +20,9 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
       </header>
       <main className="flex flex-1 flex-col px-6 pb-8">{children}</main>
       <p className="text-caption px-6 pb-6 text-muted">{HEALTH_DISCLAIMER}</p>
+      <Suspense fallback={<TabBarView />}>
+        <AppTabBar />
+      </Suspense>
     </div>
   );
 }
