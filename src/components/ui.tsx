@@ -6,7 +6,7 @@ const buttonBase =
   "inline-flex min-h-12 items-center justify-center rounded-button px-5 text-[15px] font-bold transition-opacity disabled:opacity-60";
 
 export const buttonStyles = {
-  primary: `${buttonBase} bg-primary-dark text-white hover:opacity-90`,
+  primary: `${buttonBase} bg-primary text-white hover:bg-primary-dark`,
   secondary: `${buttonBase} border border-sand bg-surface text-ink hover:bg-ivory`,
 };
 

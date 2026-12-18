@@ -19,8 +19,8 @@ MomFlow Pro는 산전·산후 운동 강사가 회원 관리, 수업 설계, 회
 |---|---|---|---|
 | bg/ivory | #FAF6EE | `bg-ivory` | 앱 배경 (단색만) |
 | surface/white | #FFFFFF | `bg-surface` | 카드 표면 |
-| brand/primary | #FC602A | `primary` | 키 컬러. 그래픽 강조(진행 막대, 점, 아이콘, 활성 테두리·hover 테두리, 포커스 링), 빠른 기록 버튼 배경 |
-| brand/primary-dark | #C23A10 | `primary-dark` | 기본 버튼 배경(흰 글씨), 강조 텍스트, 활성 탭 |
+| brand/primary | #FC602A | `primary` | 키 컬러. 기본 버튼 배경(흰 글씨), 그래픽 강조(진행 막대, 점, 아이콘, 활성·hover 테두리, 포커스 링), 빠른 기록 버튼 배경 |
+| brand/primary-dark | #CC3400 | `primary-dark` | 강조 텍스트·링크, 활성 탭, 버튼 hover 배경 |
 | brand/primary-light | #FFEDE4 | `primary-light` | 단계 칩·정보 카드·성공 안내 배경 |
 | accent/caution | #F2A93B | `caution` | 주의 점·아이콘 |
 | accent/caution-light | #FDF0D2 | `caution-light` | 주의·오류 배경 |
@@ -32,14 +32,14 @@ MomFlow Pro는 산전·산후 운동 강사가 회원 관리, 수업 설계, 회
 - 다홍 = 브랜드·기본 행동·정상·완료, 앰버 = 주의·위험 신호·오류. 섞어 쓰지 않는다. 키 컬러가 붉은 계열이라 주의 색은 노란 기운의 앰버로 분리했다.
 - 다홍 계열은 이 세 가지(primary, primary-dark, primary-light)만 쓴다. 임의 HEX, 그라데이션 금지.
 - 대비(WCAG AA 4.5:1 기준, 검증값):
-  - 흰 글씨는 primary-dark 배경 위에서만 (5.4:1). **primary(#FC602A) 위 흰 글씨 금지** (3.1:1). primary 배경 위 글씨는 text/ink (4.5:1).
-  - primary-dark 텍스트: 흰 배경 5.4:1, ivory 5.0:1, primary-light 4.7:1.
+  - 기본 버튼은 레퍼런스 느낌을 살리려고 primary(#FC602A) 배경 + 흰 글씨 15 Bold를 쓴다(3.1:1, 사용자 결정 2026-12-18). 이 조합은 굵은 버튼 라벨에만 쓰고, 일반 크기 본문·작은 글씨는 primary 위에 올리지 않는다.
+  - 텍스트로 쓰는 다홍은 primary-dark(#CC3400): 흰 배경 5.2:1, ivory 4.8:1, primary-light 4.6:1. primary(#FC602A)는 텍스트 색으로 쓰지 않는다.
   - caution-dark 텍스트: caution-light 배경 5.6:1.
 
 ```css
 :root {
   --bg-ivory: #FAF6EE; --surface-white: #FFFFFF;
-  --brand-primary: #FC602A; --brand-primary-dark: #C23A10; --brand-primary-light: #FFEDE4;
+  --brand-primary: #FC602A; --brand-primary-dark: #CC3400; --brand-primary-light: #FFEDE4;
   --accent-caution: #F2A93B; --accent-caution-light: #FDF0D2; --accent-caution-dark: #8A5300;
   --text-ink: #2E2D29; --text-muted: #7C776C; --line-sand: #E7E0D2;
   --radius-card: 18px; --radius-button: 14px; --radius-box: 12px;
@@ -65,7 +65,7 @@ MomFlow Pro는 산전·산후 운동 강사가 회원 관리, 수업 설계, 회
 - **Chip/Caution**: caution-light 배경, caution-dark 텍스트 (허리 통증).
 - **ClassCard**: 시간(primary-dark) + 수업명 + 꺾쇠, 메타, 칩 줄, ivory 배경의 수업 전 브리핑.
 - **MemberAlertRow**: 아바타 40 + 이름·단계 + 주의 메모(caution-dark) + 앰버 점.
-- **Button/Primary**: primary-dark 배경, 흰 글씨 15 Bold, 높이 48 이상. 보조 버튼은 흰 배경 + sand 테두리.
+- **Button/Primary**: primary 배경(hover는 primary-dark), 흰 글씨 15 Bold, 높이 48 이상. 보조 버튼은 흰 배경 + sand 테두리.
 - **Quick add**: 우하단 다홍(primary) 알약 버튼 "+ 빠른 기록", 글씨는 text/ink, 탭 바 위 16px.
 - **Tab bar**: 홈, 회원, 수업, 회고. 활성은 primary-dark, 비활성은 muted.
 - 아이콘: Lucide 스타일 라인 아이콘, stroke 2, 24px.
@@ -85,7 +85,8 @@ MomFlow Pro는 산전·산후 운동 강사가 회원 관리, 수업 설계, 회
 
 - [ ] 배경은 ivory 단색인가
 - [ ] 다홍과 앰버를 의미대로만 썼는가
-- [ ] 흰 글씨를 primary(#FC602A) 위에 올리지 않았는가
+- [ ] primary(#FC602A) 위 흰 글씨는 굵은 버튼 라벨에만 썼는가
+- [ ] 다홍 텍스트는 primary-dark로 썼는가
 - [ ] 텍스트 대비가 충분한가
 - [ ] 터치 영역 44px 이상인가
 - [ ] 한 화면에 주요 작업이 하나인가
